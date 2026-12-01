@@ -507,7 +507,7 @@ const MOVS = ["Alta (compra)","Nacimiento","Baja (muerte)","Baja (retirado)"];
 const ESTADOS = ["Comunitario","Vacío","Cuarentena","Hospital","En construcción","Ciclado"];
 const SEED_XL = {
   version:2,
-  acuario:{nombre:"Acuario XL",medidas:"230 × 55 × 60 cm",medidasNota:"Urna, sin contar los 10 cm del rebosadero",litros:600,litrosCorto:"600–630 L",litrosTxt:"Urna: 759 L brutos, unos 600–630 L de agua. El sump suma aparte.",desde:null,estado:"En construcción",
+  acuario:{nombre:"Acuario XL",medidas:"230 × 55 × 60 cm",medidasNota:"Urna, sin contar los 10 cm del rebosadero",litros:600,litrosCorto:"600–630 L",litrosTxt:"Urna: 759 L brutos, unos 600–630 L de agua. El sump suma aparte.",sump:"150 cm de largo en total; alto y fondo pendientes",desde:null,estado:"En construcción",
     biotopo:"Amazónico",previsto:{peces:"8 discos, 40 borrachitos (Hemigrammus bleheri) y 12 Corydoras sterbai",
     plantas:"Echinodorus 'Bleherae' y 'Parviflorus', Sagittaria subulata, Phyllanthus fluitans y filodendros en riparium",
     arranque:"Ciclado sin peces con amoniaco"}},
@@ -535,6 +535,7 @@ function migrar(d){
   if(!d.cambios) d.cambios=[];
   if(d.acuario.nombre==="Acuario 60 L") d.acuario.nombre="Acuario S";
   if(d.acuario.nombre==="Acuario XL"&&d.acuario.medidas==="230 × 65 × 60 cm"){}
+  if(d.acuario.nombre==="Acuario XL"&&!d.acuario.sump)d.acuario.sump=SEED_XL.acuario.sump;
   if(d.acuario.nombre==="Acuario XL"&&!d.acuario.litrosCorto){const x=SEED_XL.acuario;for(const k of ["medidas","medidasNota","litros","litrosCorto","litrosTxt"])d.acuario[k]=x[k];}
   return d;
 }
@@ -728,6 +729,7 @@ function vObra(){
   <div class="card">
    <div class="row"><div class="l">Medidas<small>${esc(a.medidas)}${a.medidasNota?" · "+esc(a.medidasNota):""}</small></div></div>
    <div class="row"><div class="l">Volumen<small>${esc(a.litrosTxt||a.litros+" L")}</small></div></div>
+   ${a.sump?`<div class="row"><div class="l">Sump<small>${esc(a.sump)}</small></div></div>`:""}
    ${a.biotopo?`<div class="row"><div class="l">Biotopo<small>${esc(a.biotopo)}</small></div></div>`:""}
    ${pv.peces?`<div class="row"><div class="l">Peces previstos<small>${esc(pv.peces)}</small></div></div>`:""}
    ${pv.plantas?`<div class="row"><div class="l">Plantas previstas<small>${esc(pv.plantas)}</small></div></div>`:""}
@@ -1031,6 +1033,7 @@ window.verFicha=id=>{FICHA_ABIERTA=id;render();};
 function textoResumen(){
   const a=DB.acuario,L=[];const ahora=new Date();
   L.push(`RESUMEN DEL ACUARIO · ${a.nombre} (${a.medidas}, ${a.litrosTxt||a.litros+" L reales"})`);
+  if(a.sump)L.push(`SUMP: ${a.sump}`);
   if(a.previsto)L.push(`PREVISTO · Biotopo: ${a.biotopo||"—"} · Peces: ${a.previsto.peces} · Plantas: ${a.previsto.plantas} · Arranque: ${a.previsto.arranque}`);
   L.push(`Estado: ${a.estado}${a.desde?` · día ${dias(a.desde)} desde el ${fFecha(a.desde)}`:""} · generado el ${fFecha(hoyISO())} a las ${ahoraHora()}`);
   L.push("");
