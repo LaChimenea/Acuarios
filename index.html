@@ -912,7 +912,9 @@ function avisos(){
     if(n>=0)A.push({c:"warn",ic:"📌",t:n===0?"Hoy toca: "+x.t:`Pendiente desde el ${fFecha(x.f)}: ${x.t}`,d:"",btn});
     else if(n>=-2)A.push({c:"prox",ic:"📅",t:`Se acerca (${n===-1?"mañana":"el "+fFecha(x.f)}): ${x.t}`,d:"",btn});}
   const pres=especiesPresentes();
-  for(const [id,x] of Object.entries(pres)){const g=FICHAS[id].grupoMin;if(g&&x.c!=null&&x.c<g)A.push({c:"warn",ic:"👥",t:`${FICHAS[id].n}: ${x.c} de ${g}`,d:`La ficha recomienda un grupo de al menos ${g}.`,org:"ficha"});}
+  for(const [id,x] of Object.entries(pres)){const g=FICHAS[id].grupoMin;if(g&&x.c!=null&&x.c<g){const key="grupo:"+id,hasta=(DB.pospuestos||{})[key];
+      if(!(hasta&&hoyISO()<hasta))A.push({c:"warn",ic:"👥",t:`${FICHAS[id].n}: ${x.c} de ${g}`,d:`La ficha recomienda un grupo de al menos ${g}.`,org:"ficha",
+        btn:`<button class="btn sec mini" onclick="posponer('${key}')">Posponer 30 días</button>`});}}
   const ca=ultimaTarea("Cambio de agua");
   if(!ca)A.push({c:"warn",ic:"🪣",t:"Sin cambios de agua registrados",d:""});
   else{const n=dias(ca.f);if(n>7)A.push({c:"warn",ic:"🪣",t:"Toca cambio de agua",d:`El último fue ${hace(ca.f)} (${fFecha(ca.f)}).`});
@@ -1334,6 +1336,7 @@ function vFicha(id){
 }
 window.verFicha=id=>{FICHA_ABIERTA=id;render();};
 function ordPend(){return [...(DB.pendientes||[])].sort((a,b)=>(!!a.hecho-!!b.hecho)||((a.f||"9999")).localeCompare(b.f||"9999"));}
+window.posponer=key=>{(DB.pospuestos=DB.pospuestos||{})[key]=addDias(hoyISO(),30);save();toast("Pospuesto hasta el "+fFecha(DB.pospuestos[key]),2500);render();};
 window.borrarPendiente=i=>{if(!confirm("¿Borrar este pendiente?"))return;DB.pendientes.splice(i,1);save();cerrar();toast("Borrado");render();};
 window.pendienteHecho=i=>{const x=DB.pendientes[i];if(!x)return;x.hecho=hoyISO();DB.diario.push({f:hoyISO(),o:"Hecho: "+x.t});save();toast("Marcado como hecho");render();};
 
@@ -1379,6 +1382,8 @@ function textoResumen(){
   L.push("AVISOS ACTIVOS:");
   L.push(A.length?A.map(x=>`- ${x.t}${x.d?" · "+x.d:""}`).join("\n"):"- Ninguno");
   if(vigilanciaActiva())L.push(`- Vigilancia diaria hasta el ${fFecha(DB.vigilancia.hasta)}: ${DB.vigilancia.motivo}`);
+  const pos=Object.entries(DB.pospuestos||{}).filter(([,h])=>hoyISO()<h);
+  if(pos.length)L.push("AVISOS POSPUESTOS: "+pos.map(([k,h])=>{const id=k.split(":")[1];return `${FICHAS[id]?FICHAS[id].n:id}, grupo pequeño (hasta el ${fFecha(h)})`;}).join("; "));
   L.push("");
   const desde=addDias(hoyISO(),-21);
   const mt=DB.mantenimiento.filter(x=>x.f>=desde).sort((a,b)=>a.f.localeCompare(b.f));
