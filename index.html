@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06212b">
+<title>Mis Acuarios</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Acuarios">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#041a22; --bg2:#06262f; --card:#0b3340; --card2:#0e3d4c; --line:#1b5262;
+  --txt:#e8f6f7; --mut:#8fb5bb; --acc:#4fd1c5; --ok:#3ecf8e; --warn:#f5953c; --bad:#ff6b6b; --off:#5d7f86;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:16px}
+body{min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  background:radial-gradient(1200px 600px at 80% -10%,#0d4656 0%,transparent 60%),radial-gradient(800px 500px at -10% 20%,#08323d 0%,transparent 60%),var(--bg)}
+header{position:sticky;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+  background:linear-gradient(180deg,rgba(4,26,34,.97),rgba(4,26,34,.85));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:10px}
+.htitle{flex:1}
+.htitle h1{font-size:20px;font-weight:700;letter-spacing:.2px}
+.htitle small{color:var(--mut);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--txt)}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:20px}
+main{padding:14px 14px 20px;max-width:640px;margin:0 auto}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);margin:22px 4px 10px;font-weight:700}
+h2:first-child{margin-top:4px}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;margin-bottom:8px;border:1px solid}
+.alert .ic{font-size:20px;line-height:1.2}
+.alert b{display:block;font-size:15px;margin-bottom:2px}
+.alert span{font-size:13.5px;color:#d6eaec;line-height:1.35}
+.a-bad{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.45)}
+.a-warn{background:rgba(246,183,60,.11);border-color:rgba(246,183,60,.45)}
+.a-info{background:rgba(79,209,197,.09);border-color:rgba(79,209,197,.35)}
+.a-ok{background:rgba(62,207,142,.1);border-color:rgba(62,207,142,.4)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.param{position:relative;padding:12px;border-radius:16px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);overflow:hidden}
+.param .top{display:flex;justify-content:space-between;align-items:center}
+.param .nm{font-weight:700;font-size:14px;color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:50%}
+.param .val{font-size:30px;font-weight:800;margin:4px 0 0;letter-spacing:-.5px}
+.param .val small{font-size:13px;font-weight:600;color:var(--mut);margin-left:3px}
+.param .when{font-size:12px;color:var(--mut)}
+.param .st{font-size:12.5px;font-weight:700;margin-top:6px}
+.bar{position:relative;height:8px;border-radius:5px;background:#0a2a33;margin:10px 0 4px;border:1px solid #123f4b}
+.bar .rg{position:absolute;top:0;bottom:0;background:rgba(62,207,142,.35);border-radius:4px}
+.bar .mk{position:absolute;top:-4px;width:4px;height:14px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.rtxt{font-size:11.5px;color:var(--mut)}
+svg.spark{display:block;width:100%;height:28px;margin-top:6px}
+.c-info{color:var(--acc)} .bg-info{background:var(--acc)}
+.info{background:none;border:0;color:var(--acc);font-size:16px;padding:0 4px;vertical-align:middle}
+.step .info,.param .info{width:auto;height:auto;border:0;background:none;font-size:18px;padding:0 4px;color:var(--acc)}
+.c-lim{color:#f2e35a} .bg-lim{background:#f2e35a}
+.c-ok{color:var(--ok)} .c-warn{color:var(--warn)} .c-bad{color:var(--bad)} .c-off{color:var(--off)}
+.bg-ok{background:var(--ok)} .bg-warn{background:var(--warn)} .bg-bad{background:var(--bad)} .bg-off{background:var(--off)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-weight:600}
+.row .l small{display:block;color:var(--mut);font-weight:500;font-size:12.5px;font-style:italic}
+.row .r{font-weight:800;font-size:18px}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.b-seg{background:rgba(62,207,142,.18);color:#7de8b5}
+.b-pro{background:rgba(246,183,60,.18);color:#ffd27a}
+.b-sup{background:rgba(255,107,107,.18);color:#ff9e9e}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(4,26,34,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;padding:6px 0;border-radius:12px}
+nav button .i{font-size:22px}
+nav button.on{color:var(--acc);background:rgba(79,209,197,.08)}
+/* forms */
+.seg{display:flex;background:#082a33;border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);padding:11px 6px;border-radius:10px;font-weight:700;font-size:15px}
+.seg button.on{background:var(--acc);color:#04212a}
+.field{margin-top:12px}
+.field label{display:block;font-size:13px;color:var(--mut);margin:0 0 6px 4px;font-weight:600}
+input,select,textarea{width:100%;background:#082a33;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px 12px;font-size:16px;font-family:inherit}
+textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#082a33;border:1px solid var(--line);margin-top:8px}
+.step.set{border-color:var(--acc);background:rgba(79,209,197,.07)}
+.step.falta,.ctest.falta{border-color:var(--warn);background:rgba(246,183,60,.12)}
+.ctest{padding:12px;border-radius:14px;background:#082a33;border:1px solid var(--line);margin-top:8px}
+.ctest.set{border-color:var(--acc);background:rgba(79,209,197,.07)}
+.ctest.off{opacity:.55}
+.ctop{display:flex;align-items:flex-start;gap:8px}
+.ctop .nm{flex:1;font-weight:700}
+.ctop .nm small{display:block;font-size:12px;color:var(--mut);font-weight:500;margin-top:2px}
+.tm{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:10px;padding:8px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.tm.run{background:rgba(246,183,60,.18);border-color:var(--warn);color:#ffd27a}
+.tm.fin{background:var(--ok);color:#04212a;border-color:var(--ok)}
+.esc{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:10px}
+.ev2{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:10px;padding:11px 4px;font-size:15px;font-weight:700}
+.ev2.on{background:var(--acc);color:#04212a;border-color:var(--acc)}
+.chips.sm{margin-top:8px}.chips.sm .chip{padding:7px 10px;font-size:13px}
+.dil{display:flex;align-items:center;gap:8px;margin-top:8px}.dil select{width:auto;padding:8px 10px;font-size:14px}
+.alert .org{display:block;font-size:12px;color:var(--mut);margin-top:3px}
+details.acc{margin-top:8px}details.acc summary{font-weight:700;color:var(--acc);font-size:14px;cursor:pointer}
+details.acc ol{margin:6px 0 0 18px;font-size:13.5px;line-height:1.4}details.acc .prod{font-size:12.5px;color:var(--mut);margin-top:6px}
+.step .nm{flex:1;font-weight:700}
+.step .nm small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.step button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:24px;font-weight:700}
+.step .v{min-width:62px;text-align:center;font-size:22px;font-weight:800}
+.step .v.empty{color:var(--off);font-size:15px;font-weight:600}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;background:var(--acc);color:#04212a;margin-top:16px}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns .btn{margin-top:0}
+/* diary */
+.tl{position:relative;padding-left:22px}
+.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ev{position:relative;margin-bottom:10px}
+.ev:before{content:"";position:absolute;left:-19px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+.ev.m:before{background:var(--warn)}
+.ev.med:before{background:#7aa8ff}
+.ev .d{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:4px}
+.ev .t{font-weight:700}
+.ev .x{font-size:14px;color:#cfe6e8;margin-top:4px;line-height:1.4}
+.ev .x b{color:var(--mut);font-weight:600}
+/* fichas */
+.sp{display:flex;gap:12px;align-items:center;padding:14px;margin-bottom:10px}
+.sp .em{font-size:30px;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#082a33;border:1px solid var(--line)}
+.sp .n{flex:1}
+.sp .n b{display:block;font-size:16px}
+.sp .n i{color:var(--mut);font-size:13px}
+.sp .cnt{font-weight:800;font-size:18px}
+.fd{margin-bottom:12px}
+.fd .k{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);font-weight:700;margin-bottom:4px}
+.fd .vv{line-height:1.45}
+.fd .src{font-size:12px;color:var(--mut);margin-top:3px}
+.fd .src a{color:var(--acc)}
+.rtab{width:100%;border-collapse:collapse;margin-top:4px}
+.rtab td{padding:8px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.rtab td:last-child{text-align:right;font-weight:800}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none}
+.ov.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:92vh;overflow:auto;background:var(--bg2);border-top-left-radius:22px;border-top-right-radius:22px;
+  border:1px solid var(--line);padding:10px 16px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease,visibility .25s;visibility:hidden;max-width:640px;margin:0 auto}
+.sheet.on{transform:none;visibility:visible}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.sheet h3{font-size:19px;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ok);color:#04212a;font-weight:800;padding:12px 18px;border-radius:12px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.mut{color:var(--mut);font-size:13.5px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1px solid var(--line);background:#082a33;color:var(--txt);padding:9px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.chip.on{background:var(--acc);color:#04212a;border-color:var(--acc)}
+.back{background:none;border:0;color:var(--acc);font-size:16px;font-weight:700;padding:4px 0 10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="htitle"><h1 id="tName">Acuario 60 L</h1><small id="tSub"></small></div>
+    <button class="pill" id="estadoBtn">●</button>
+    <button class="iconbtn" id="cfgBtn" aria-label="Ajustes">⚙︎</button>
+  </div>
+</header>
+<main id="view"></main>
+<nav>
+  <button data-v="panel" class="on"><span class="i">◉</span>Panel</button>
+  <button data-v="medir"><span class="i">💧</span>Medir</button>
+  <button data-v="diario"><span class="i">📓</span>Diario</button>
+  <button data-v="fichas"><span class="i">🐟</span>Fichas</button>
+</nav>
+<div class="ov" id="ov"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================== FUENTES ================== */
+const SRC = {
+  sf_neon:{n:"Seriously Fish (neón)",u:"https://www.seriouslyfish.com/species/paracheirodon-innesi/"},
+  sf_card:{n:"Seriously Fish (cardenal)",u:"https://www.seriouslyfish.com/species/paracheirodon-axelrodi/"},
+  sf_cory:{n:"Seriously Fish (Corydoras bronce)",u:"https://www.seriouslyfish.com/species/corydoras-aeneus/"},
+  sf_gup:{n:"Seriously Fish (guppy)",u:"https://www.seriouslyfish.com/species/poecilia-reticulata/"},
+  fb_neon:{n:"FishBase (neón)",u:"https://www.fishbase.se/summary/Paracheirodon-innesi.html"},
+  fb_cory:{n:"FishBase (Corydoras bronce)",u:"https://www.fishbase.se/summary/Corydoras-aeneus.html"},
+  fg_vall:{n:"Flowgrow (Vallisneria spiralis)",u:"https://www.flowgrow.de/db/aquaticplants/vallisneria-spiralis"},
+  fg_cryp:{n:"Flowgrow (Cryptocoryne wendtii)",u:"https://www.flowgrow.de/db/aquaticplants/cryptocoryne-wendtii-grun"},
+  fg_anub:{n:"Flowgrow (Anubias barteri var. nana)",u:"https://www.flowgrow.de/db/aquaticplants/anubias-barteri-var-nana"},
+  aq_anub:{n:"Aqua-fish (Anubias barteri)",u:"https://en.aqua-fish.net/plants/anubias-barteri"},
+  ad_buce:{n:"Aquariadise (Bucephalandra)",u:"https://aquariadise.com/growing-bucephalandra/"},
+  aq_baco:{n:"Aqua-fish (Bacopa australis)",u:"https://aqua-fish.net/plants/bacopa-australis"},
+  fg_baco:{n:"Flowgrow (Bacopa australis)",u:"https://www.flowgrow.de/db/aquaticplants/bacopa-australis"},
+  ac_poto:{n:"Aquarium Co-op (poto)",u:"https://aquariumcoop.com/blogs/aquarium/pothos"},
+  jbl_lab:{n:"JBL ProAquaTest Lab",u:"https://jbl.de/en/products/detail/8702/jbl-proaquatest-lab?country=ro"},
+  jbl_kh:{n:"JBL ProAquaTest KH (preguntas frecuentes)",u:"https://www.jbl.de/en/products/detail/8652/jbl-proaquatest-kh-carbonate-hardness?country=hu"},
+  jbl_nh4:{n:"JBL test NH4",u:"https://jbl.de/en/products/detail/2438/jbl-nh4-ammonium-test?country=nz"},
+  jbl_val:{n:"JBL: valores del agua",u:"https://www.jbl.de/en/areas/section/67/water-values?country=ae"},
+  jbl_o2:{n:"JBL test O2",u:"https://jbl.de/en/products/detail/2444"},
+  jbl_no3:{n:"JBL ProAquaTest NO3",u:"https://www.jbl.de/en/products/detail/8673/jbl-proaquatest-no3-nitrate?country=si"},
+  excel:{n:"Tu Excel (hoja Rangos)",u:""},
+  jbl_manual:{n:"Manual JBL ProAquaTest Lab",u:"https://jbl.de/en/products/detail/8702/jbl-proaquatest-lab?country=us"},
+  jbl_libro:{n:"Librito de colores JBL de tu maletín",u:""},
+  jbl_hoja:{n:"Hoja de valores recomendados JBL de tu maletín",u:""},
+  jbl_co2:{n:"Tabla de CO2 JBL de tu maletín",u:""},
+  jbl_faq_no3:{n:"JBL: preguntas frecuentes del test NO3",u:"https://www.jbl.de/en-ie/productsv2/detail/25104675"},
+  nt_folleto:{n:"Folleto y tarjeta de tu kit NT Labs",u:""},
+  tuyo:{n:"Folleto y tarjeta de tu kit NT Labs",u:""}
+};
+/* f(valor, fuente, confianza)  confianza: S=Seguro P=Probable U=Suposición */
+const f=(v,s,c)=>({v,s,c});
+
+/* ================== FICHAS ================== */
+const FICHAS = {
+  neon:{tipo:"pez",em:"🐟",n:"Neón",sci:"Paracheirodon innesi",
+    rangos:{temp:[21,25],ph:[4.0,7.5],gh:[1,12]},rs:"sf_neon",rc:"P",
+    rnota:f("FishBase da pH 5,0–7,0 y dureza 1–2: son valores de su agua natural, no de peces de criadero.","fb_neon","S"),
+    grupoMin:8,
+    d:[["Origen",f("Cuenca del Amazonas (Colombia, Brasil y Perú): arroyos de selva con agua ácida y teñida.","sf_neon","S")],
+       ["Tamaño máximo",f("3 cm","sf_neon","S")],
+       ["Alimentación",f("Omnívoro. Vive con comida seca, pero va mejor con dieta variada con alimento vivo o congelado (larva de mosquito, dafnia).","sf_neon","S")],
+       ["Comportamiento y compañía",f("Pacífico. Compatible con otros carácidos de tamaño parecido, corydoras y otros peces de fondo pequeños, y cíclidos pequeños no depredadores.","sf_neon","S")],
+       ["Grupo",f("Grupo mixto de al menos 8–10.","sf_neon","S")],
+       ["A vigilar",f("Casi todos los del comercio son de criadero y más adaptables que los salvajes, pero la cría comercial ha debilitado la variedad. Señales de alerta: inquietud, manchas blancas en la piel o separarse del grupo (posible enfermedad del neón).","sf_neon","S")]]},
+  cardenal:{tipo:"pez",em:"🐠",n:"Tetra cardenal",sci:"Paracheirodon axelrodi",
+    rangos:{temp:[23,29],ph:[3.5,7.5],gh:[1,12]},rs:"sf_card",rc:"P",grupoMin:8,
+    d:[["Origen",f("Cuencas del río Negro y del Orinoco (Brasil, Colombia y Venezuela): agua muy blanda y ácida.","sf_card","S")],
+       ["Tamaño máximo",f("3,5 cm","sf_card","S")],
+       ["Alimentación",f("Omnívoro. Comida seca más alimento vivo o congelado variado.","sf_card","S")],
+       ["Comportamiento y compañía",f("Pacífico. Mismos compañeros que el neón.","sf_card","S")],
+       ["Grupo",f("Grupo mixto de al menos 8–10.","sf_card","S")],
+       ["Acuario mínimo",f("60 × 30 cm. El tuyo (59 × 30) está justo en el límite.","sf_card","S")],
+       ["A vigilar",f("Parte de los del comercio siguen siendo de captura salvaje, más delicados cuando el agua empeora.","sf_card","S")]]},
+  cory_bronce:{tipo:"pez",em:"🐡",n:"Corydora bronce",sci:"Corydoras aeneus",
+    rangos:{temp:[21,27],ph:[6.0,8.0],gh:[2,15]},rs:"sf_cory",rc:"P",
+    rnota:f("FishBase da 25–28 °C y dureza 5–19.","fb_cory","S"),
+    grupoMin:4,
+    d:[["Origen",f("Gran parte de Sudamérica, de Colombia y Trinidad al Río de la Plata. Puede que sean varias especies muy parecidas.","sf_cory","S")],
+       ["Tamaño máximo",f("7,5 cm","sf_cory","S")],
+       ["Alimentación",f("Omnívoro de fondo: pastillas y comida que se hunda, más alimento vivo o congelado pequeño. Dieta variada.","sf_cory","S")],
+       ["Comportamiento y compañía",f("Pacífico y gregario.","sf_cory","S")],
+       ["Grupo",f("Al menos 4–6.","sf_cory","S")],
+       ["Fondo",f("Arena fina, mejor. Grava redondeada solo si está muy limpia. Necesita algún escondite.","sf_cory","S")],
+       ["Respiración",f("Sube a tragar aire en superficie: es normal, respira aire por el intestino.","fb_cory","S")],
+       ["Cría",f("Suele poner los huevos en el cristal; incuban en 3–4 días.","sf_cory","S")]]},
+  guppy:{tipo:"pez",em:"🐟",n:"Guppy",sci:"Poecilia reticulata",
+    rangos:{temp:[17,28],ph:[7.0,8.5],gh:[8,30]},rs:"sf_gup",rc:"P",grupoMin:null,
+    d:[["Origen",f("Noreste de Sudamérica y sur del Caribe (Venezuela, Guayanas, Trinidad y Tobago…).","sf_gup","S")],
+       ["Tamaño máximo",f("6 cm","sf_gup","S")],
+       ["Agua",f("Pez de agua dura: aguanta agua blanda o ácida, pero a largo plazo necesita agua moderadamente dura o más.","sf_gup","S")],
+       ["Alimentación",f("En libertad come sobre todo insectos; los de criadero aceptan casi todo.","sf_gup","S")],
+       ["Comportamiento y compañía",f("Muy pacífico. Evitar peces que muerden aletas.","sf_gup","S")],
+       ["Grupo",f("Varias hembras por cada macho.","sf_gup","S")],
+       ["Cría",f("La hembra guarda esperma y puede parir 6 meses o más sin macho. Gestación de 4–6 semanas. Los adultos se comen a los alevines.","sf_gup","S")]]},
+  vallisneria:{tipo:"planta",em:"🌿",n:"Vallisneria",sci:"Vallisneria spiralis",
+    rangos:{temp:[20,28],ph:[6,8]},rs:"fg_vall",rc:"P",
+    d:[["Origen",f("Sur de Europa, África y probablemente suroeste de Asia.","fg_vall","S")],
+       ["Luz",f("Media a alta.","fg_vall","S")],
+       ["Crecimiento",f("Rápido. Muy fácil.","fg_vall","S")],
+       ["Reproducción",f("Por estolones: de ahí que haya que podar a menudo.","fg_vall","S")],
+       ["Temperatura que tolera",f("5–30 °C (óptima 20–28 °C).","fg_vall","S")]]},
+  cryptocoryne:{tipo:"planta",em:"🌱",n:"Cryptocoryne",sci:"Cryptocoryne wendtii",
+    rangos:{temp:[22,26],ph:[5,8]},rs:"fg_cryp",rc:"P",
+    d:[["Origen",f("Sri Lanka.","fg_cryp","S")],
+       ["Luz",f("Baja a alta.","fg_cryp","S")],
+       ["Crecimiento",f("Medio.","fg_cryp","S")],
+       ["Temperatura que tolera",f("15–30 °C (óptima 22–26 °C).","fg_cryp","S")]]},
+  anubias:{tipo:"planta",em:"🍃",n:"Anubias",sci:"Anubias barteri var. nana",
+    rangos:{temp:[22,26],ph:[5,8]},rs:"fg_anub",rc:"P",
+    d:[["Origen",f("África.","aq_anub","S")],
+       ["Luz",f("Baja a alta.","fg_anub","S")],
+       ["Colocación",f("Se ata a tronco o roca; no enterrar el rizoma.","fg_anub","S")],
+       ["Temperatura que tolera",f("12–30 °C (óptima 22–26 °C).","fg_anub","S")]]},
+  bucephalandra:{tipo:"planta",em:"🌱",n:"Bucephalandra",sci:"Bucephalandra sp.",
+    rangos:{temp:[21.5,28],ph:[6,7.5]},rs:"ad_buce",rc:"P",
+    d:[["Origen",f("Borneo.","ad_buce","S")],
+       ["Luz",f("Baja a alta; con más luz, más color.","ad_buce","S")],
+       ["Crecimiento",f("Lento. No necesita CO2.","ad_buce","S")],
+       ["A vigilar",f("Lleva mal los cambios bruscos de temperatura o de agua y puede soltar hojas. Con el coral moviendo KH y GH, si la ves perder hojas, piensa primero en eso.","ad_buce","P")]]},
+  bacopa:{tipo:"planta",em:"🌿",n:"Bacopa australis",sci:"Bacopa australis",
+    rangos:{temp:[20,29],ph:[6.2,7.9]},rs:"aq_baco",rc:"P",
+    d:[["Origen",f("Sur de Brasil y norte de Argentina.","fg_baco","S")],
+       ["Luz",f("Media.","aq_baco","S")],
+       ["Crecimiento",f("Rápido. Crece sin CO2 (con CO2, mejor).","fg_baco","S")],
+       ["Poda",f("Podar para que no se cierre: si se espesa mucho, la parte baja se muere por falta de luz.","fg_baco","S")]]},
+  poto:{tipo:"planta",em:"🪴",n:"Poto (raíces en el agua)",sci:"Epipremnum aureum",
+    rangos:{},rs:"ac_poto",rc:"P",
+    d:[["Qué aporta",f("Ayuda a bajar los nitratos y frena las algas. No sustituye al filtro ni a los cambios de agua.","ac_poto","S")],
+       ["Cómo ponerlo",f("Solo las raíces dentro, bien lavadas de tierra y abono; las hojas fuera del agua.","ac_poto","S")]]}
+};
+const ESPECIE_DE = {"Neón":"neon","Tetra Cardenal":"cardenal","Corydora bronce":"cory_bronce","Guppy hembra":"guppy","Guppy alevín":"guppy","Guppy macho":"guppy"};
+const PLANTAS = ["vallisneria","cryptocoryne","anubias","bucephalandra","bacopa","poto"];
+
+/* ================== PARÁMETROS ================== */
+/* Se miden con el maletín JBL ProAquaTest Lab + termómetro.
+   gotas:true = se cuentan gotas hasta el cambio de color (KH, GH).
+   color:true = se lee en la escala de colores con el bloque comparador. */
+const P = [
+  {k:"temp",n:"Temperatura",u:"°C",step:.5,sc:[18,32],dec:1},
+  {k:"ph",n:"pH",u:"",sc:[5.5,8.5],dec:1,color:true},
+  {k:"kh",n:"KH",u:"°d",sc:[0,10],dec:1,gotas:true},
+  {k:"gh",n:"GH",u:"°d",sc:[0,20],dec:1,gotas:true},
+  {k:"nh4",n:"NH4",u:"mg/L",sc:[0,1],dec:2,color:true},
+  {k:"no2",n:"NO2",u:"mg/L",sc:[0,1],dec:3,color:true},
+  {k:"no3",n:"NO3",u:"mg/L",sc:[0,50],dec:1,color:true},
+  {k:"po4",n:"PO4",u:"mg/L",sc:[0,2],dec:2,color:true},
+  {k:"fe",n:"Fe",u:"mg/L",sc:[0,1],dec:2,color:true},
+  {k:"cu",n:"Cu",u:"mg/L",sc:[0,1],dec:2,color:true},
+  {k:"sio2",n:"SiO2",u:"mg/L",sc:[0,6],dec:1,color:true},
+  {k:"o2",n:"O2",u:"mg/L",sc:[0,12],dec:1,color:true}
+];
+const PK = Object.fromEntries(P.map(p=>[p.k,p]));
+
+/* Escalas del librito de colores JBL (fila de agua dulce). "<x" = por debajo de x; ">x" = por encima de x. */
+const ESC_JBL = {
+  ph:{"6,0–7,6":[6.0,6.2,6.4,6.6,6.8,7.0,7.2,7.4,7.6],"7,4–9,0":[7.4,7.6,7.8,8.0,8.2,8.4,8.6,8.8,9.0]},
+  nh4:["<0,05",0.1,0.2,0.4,0.6,1,1.5,3,5],
+  no2:["<0,01",0.025,0.05,0.1,0.2,0.4,0.6,0.8,1.0],
+  no3:["<0,5",1,3,5,15,30,60,120,200],
+  po4:["<0,02",0.05,0.1,0.2,0.4,0.6,0.8,1.2,1.8],
+  fe:["<0,02",0.05,0.1,0.2,0.4,0.6,0.8,1.0,1.5],
+  cu:["<0,05",0.1,0.2,0.3,0.45,0.6,0.8,1.2,1.6],
+  sio2:["<0,1",0.2,0.4,0.8,1.2,1.6,2.0,3.0,">6,0"],
+  o2:["<0,2",1,2,4,6,8,10]
+};
+const TESTS_PH = ["6,0–7,6","7,4–9,0"];
+/* Minutos de espera antes de leer (librito JBL) */
+const TIEMPO_JBL = {ph:3,nh4:15,no2:5,no3:10,po4:10,fe:10,cu:15,sio2:9,o2:10};
+const DILUIBLE = ["nh4","no2","no3","po4","fe","cu","sio2"];
+
+/* Kit anterior: NT Labs Aquarium Lab. Su tarjeta da amoniaco, nitrito y nitrato como NITRÓGENO.
+   Se guarda lo leído (_nt) y el valor convertido al ion, como lo da el maletín JBL. */
+const NT = {
+  nh4:{f:1.288,esc:[0,.2,.5,1,2,5],u:"NH3-N",t:10},
+  no2:{f:3.284,esc:[0,.25,.5,1,2,4],u:"NO2-N",t:2},
+  no3:{f:4.427,esc:[0,2.5,5,10,20,40],u:"NO3-N",t:10},
+  ph:{f:1,esc:[6,6.5,7,7.5,8,8.5,9],u:"",t:0}
+};
+
+/* Mediciones guiadas */
+const RUTINAS = {
+  diario:{n:"Control diario",o:"Acuario",k:["temp","ph","nh4","no2"],d:"Temperatura, pH, NH4 y NO2. Para vigilar el filtro y el ciclo."},
+  completa:{n:"Completa",o:"Acuario",k:["temp","ph","kh","gh","nh4","no2","no3","po4","fe","cu","sio2","o2"],d:"Todos los tests. El día antes del cambio de agua. Arranca primero los de espera más larga (NH4 y Cu, 15 min)."},
+  grifo:{n:"Grifo",o:"Grifo",k:["ph","kh","gh","no3"],d:"Agua del grifo antes de usarla en los cambios."},
+  libre:{n:"Libre",o:"Acuario",k:null,d:"Todos los tests; marca solo lo que midas."}
+};
+const COMPLETA_MIN = 10;
+
+/* ================== GUÍAS DE MEDICIÓN ================== */
+const GUIA = {
+  general:[["Antes y después",f("Antes: enjuaga los tubos un par de veces con el agua que vas a medir. Después: con agua del grifo, sin jabón, y a secar boca abajo.","jbl_manual","S")],
+    ["Comparador",f("Tubo A (con reactivos) sobre la fila blanca; tubo B (solo agua) sobre la fila de colores. Desliza hasta que los dos se vean iguales y lee el número.","jbl_libro","S")],
+    ["Si te pasas de la escala",f("Diluye con agua destilada y repite. NH4, NO2, Fe y Cu: 2,5 ml de muestra + 2,5 ml de destilada = ×2 (1 + 4 = ×5; 0,5 + 4,5 = ×10). NO3, SiO2 y PO4: 5 + 5 = ×2 (2 + 8 = ×5; 1 + 9 = ×10). En la app marca la dilución y multiplica sola.","jbl_kh","S")]],
+  ph:[["Cómo se mide",f("5 ml en el tubo A y 5 ml en el B. Solo en el A: 4 gotas del reactivo del test que uses. Esperar 3 minutos y leer en el comparador.","jbl_libro","S")],
+      ["Qué test usar",f("El 6,0–7,6 para tu agua. Si da 7,6, repite con el 7,4–9,0. Si el 7,4–9,0 da 7,4, repite con el 6,0–7,6.","jbl_libro","S")]],
+  kh:[["Cómo se mide",f("5 ml en el tubo de plástico. Gota a gota, agitando, hasta que pase de azul a amarillo. Número de gotas = °dKH. Con 10 ml, cada gota = 0,5 °d: más preciso, pero el color se ve más flojo al principio (pon el tubo sobre algo blanco).","jbl_kh","S")]],
+  gh:[["Cómo se mide",f("5 ml en el tubo de plástico. Gota a gota, agitando, hasta que pase de rojo a verde. Número de gotas = °dGH. Con 10 ml, cada gota = 0,5 °d.","jbl_libro","S")]],
+  nh4:[["Cómo se mide",f("5 ml en A y en B. Solo en el A: 4 gotas de NH4-1, 4 de NH4-2 y 5 de NH4-3. Esperar 15 minutos y leer en el comparador.","jbl_libro","S")],
+       ["Qué mide",f("Amonio (NH4), no tóxico. El amoniaco tóxico (NH3) depende del pH y la temperatura: mídelos el mismo día y la app lo calcula.","jbl_nh4","S")],
+       ["Cuidado",f("No uses los tubos del NH4 para el test de hierro: los restos dan hierro falsamente alto. Marca un par de tubos «solo NH4».","jbl_manual","S")]],
+  no2:[["Cómo se mide",f("5 ml en A y en B. Solo en el A: 5 gotas de NO2-1 y 5 de NO2-2. Esperar 5 minutos y leer en el comparador.","jbl_libro","S")]],
+  no3:[["Cómo se mide",f("10 ml en A y en B. Solo en el A: 1 cucharada grande (extremo ancho) de NO3-1 y 6 gotas de NO3-2. Cerrar y agitar con fuerza 1 minuto de reloj, hasta que solo quede un poso gris. Esperar 10 minutos.","jbl_libro","S")],
+       ["Lo más importante",f("Agitar poco es el fallo más habitual de este test: da valores bajos.","jbl_faq_no3","S")],
+       ["Qué fila leer",f("La fila de agua dulce: <0,5 · 1 · 3 · 5 · 15 · 30 · 60 · 120 · 200. La otra fila es para agua salada. Si da 120 o 200, repite diluido (5 + 5 = ×2).","jbl_libro","S")]],
+  po4:[["Cómo se mide",f("10 ml en A y en B. Solo en el A: 1 cucharada pequeña (extremo estrecho) de PO4-1 y agitar hasta disolver. Luego 10 gotas de PO4-2 y agitar. Esperar 10 minutos.","jbl_libro","S")]],
+  fe:[["Cómo se mide",f("5 ml en A y en B. Solo en el A: 5 gotas de Fe. Esperar 10 minutos y leer en el comparador.","jbl_libro","S")],
+      ["Cuidado",f("No uses tubos que hayan servido para el NH4.","jbl_manual","S")]],
+  cu:[["Cómo se mide",f("5 ml en A y en B. Solo en el A: 5 gotas de Cu-1 y 5 de Cu-2. Esperar 15 minutos y leer en el comparador.","jbl_libro","S")]],
+  sio2:[["Cómo se mide",f("10 ml en A y en B. Solo en el A: 10 gotas de SiO2-1 y esperar 3 min; 10 gotas de SiO2-2 y esperar 3 min; 1 cucharada de SiO2-3, agitar hasta disolver y esperar 3 min. El temporizador cuenta los 9 minutos seguidos.","jbl_libro","S")]],
+  o2:[["Cómo se mide",f("Llena el frasco hasta rebosar, sin burbujas. 6 gotas de O2-1 y 6 de O2-2; cierra sin aire y agita 30 s. Abre, 6 gotas de O2-3; cierra y agita 30 s. Esperar 10 minutos. Pon el frasco sobre la zona blanca, junto a cada color (no usa el comparador de dos tubos).","jbl_libro","S")]],
+  co2:[["Cómo se obtiene",f("No se mide: sale de la tabla del maletín cruzando pH y KH. La app usa la misma relación (CO2 = 3 × KH × 10^(7 − pH)); comprobada con tu tabla, coincide.","jbl_co2","S")]]
+};
+const GUIA_NT = {
+  nh4:[["Cómo se mide (kit anterior)",f("5 ml de agua, 5 gotas de Amoníaco 1 y 5 de Amoníaco 2. Agitar y leer a los 10 minutos justos. Amarillo = 0; cualquier tono verde = hay amoniaco. No uses un tubo que se haya usado para el GH: da falso positivo.","nt_folleto","S")],
+       ["Unidades",f("La tarjeta da NH3-N (como nitrógeno). La app lo pasa a NH4 (×1,29). El primer color con valor es 0,2 (= 0,26 mg/L de NH4): por debajo, el kit marca 0.","nt_folleto","S")]],
+  no2:[["Cómo se mide (kit anterior)",f("5 ml de agua y 5 gotas del reactivo. Agitar y leer a los 2 minutos. Incoloro = 0; cualquier tono rosa = hay nitrito.","nt_folleto","S")],
+       ["Unidades",f("La tarjeta da NO2-N. La app lo pasa a NO2 (×3,28). El primer color con valor es 0,25 (= 0,82 mg/L de NO2).","nt_folleto","S")]],
+  no3:[["Cómo se mide (kit anterior)",f("Agita el frasco Nitrato-1 boca abajo al menos 30 s, hasta que no quede poso. 5 ml de agua, 6 gotas de Nitrato-1 y 6 de Nitrato-2. Agitar y leer a los 10 minutos.","nt_folleto","S")],
+       ["Unidades y fiabilidad",f("La tarjeta da NO3-N. La app lo pasa a NO3 (×4,43). El 01/12 dio muy por encima del JBL con la misma agua: sus lecturas de nitrato se marcan como posible lectura alta.","nt_folleto","P")]],
+  ph:[["Cómo se mide (kit anterior)",f("5 ml de agua y 5 gotas del reactivo. Agitar y comparar con la escala (6,0 a 9,0, de 0,5 en 0,5).","nt_folleto","S")]],
+  kh:[["Cómo se mide (kit anterior)",f("5 ml; gotas de KH una a una, contando la primera, hasta que pase de azul a amarillo. Cada gota = 1 dKH (con 10 ml, 0,5). Si la primera gota ya da amarillo, el KH está por debajo de 1: muy peligroso.","nt_folleto","S")]],
+  gh:[["Cómo se mide (kit anterior)",f("5 ml, 2 gotas de GH 1 (rosa oscuro). Luego GH 2 gota a gota hasta que pase a azul. Cada gota de GH 2 = 1 dGH.","nt_folleto","S")]]
+};
+
+/* ================== RANGOS ================== */
+/* Valores recomendados JBL para acuario comunitario de agua dulce (hoja de registro del maletín).
+   ex:true = el máximo es «menor que» (p. ej. NH4 <0,1). */
+const JBL_COM = {
+  temp:{min:21,max:28}, ph:{min:6.8,max:8.2}, kh:{min:5,max:16}, gh:{min:8,max:25},
+  nh4:{min:0,max:.1,ex:true}, no2:{min:0,max:.1,ex:true}, cu:{min:0,max:.05,ex:true}, o2:{min:6,max:10},
+  no3:{min:1,max:30}, po4:{min:0,max:.4,ex:true}, sio2:{min:0,max:1.2,ex:true}, fe:{min:.05,max:.4}
+};
+/* Límites decididos por ti: mandan sobre JBL. */
+const TUS_LIMITES = {
+  no3:{max:25,nota:"Tu límite: por debajo de 25 mg/L."},
+  no2:{max:0,nota:"Tu límite: nitrito siempre 0."},
+  kh:{min:4,nota:"Tu mínimo: 4 °d (decidido el 01/12)."}
+};
+/* Valores que piden actuar hoy */
+const URGENTE = {
+  nh4:v=>v>=0.2, no2:v=>v>=0.2, o2:v=>v<4, kh:v=>v<1, cu:v=>v>=0.1
+};
+/* Qué hacer: primero lo natural; productos JBL como último recurso (tabla de correcciones del maletín). */
+const ACCIONES = {
+  temp:{alto:{nat:["Revisa el calentador y la temperatura de la sala.","Sombra; luz encendida menos horas."],prod:"JBL ProTemp Cooler"},
+        bajo:{nat:["Revisa que el calentador funcione y esté bien regulado."],prod:"calentador JBL ProTemp"}},
+  ph:{alto:{nat:["Si lo sube el coral: retirar 2 piezas (tu regla).","Comprueba el pH del grifo."],prod:"JBL pH-Minus"},
+      bajo:{nat:["Revisa el KH: con KH bajo el pH cae.","Más movimiento de superficie."],prod:"JBL Aquadur, JBL pH-Plus"}},
+  kh:{bajo:{nat:["Sigue con el coral del filtro y mide cada pocos días si sube.","Cambios de agua con agua del grifo (KH 3)."],prod:"JBL Aquadur"},
+      alto:{nat:["Cambio parcial con agua de ósmosis."],prod:"JBL pH-Minus"}},
+  gh:{bajo:{nat:["El coral también sube el GH: dale tiempo y mide."],prod:"JBL Aquadur"},
+      alto:{nat:["Cambio parcial con agua de ósmosis."],prod:""}},
+  nh4:{alto:{nat:["Cambio parcial de agua hoy.","Reduce la comida y retira restos o peces muertos.","No limpies el filtro estos días."],prod:"JBL Detoxol, JBL Denitrol, JBL ProClean Bac"}},
+  no2:{alto:{nat:["Cambio parcial de agua hoy.","Reduce la comida.","No limpies el filtro estos días."],prod:"JBL Detoxol, JBL Denitrol, JBL ProClean Bac"}},
+  no3:{alto:{nat:["Cambio parcial de agua (tu grifo tiene nitrato 0).","Más plantas y menos comida."],prod:"JBL Nitrat Ex, JBL BioNitrat Ex"},
+       bajo:{nat:["Con pocos nitratos las plantas pueden quedarse cortas; no suele ser un problema para los peces."],prod:"JBL ProScape N (solo aquascaping)"}},
+  po4:{alto:{nat:["Retira restos de plantas.","Cambio parcial de agua y comprueba el grifo.","Menos comida."],prod:"JBL PhosEx"}},
+  fe:{alto:{nat:["Cambio parcial de agua.","Para el abono una temporada."],prod:"JBL Biotopol"},
+      bajo:{nat:["Abono con hierro (tus cápsulas)."],prod:"JBL ProFlora Ferropol"}},
+  cu:{alto:{nat:["Cambio parcial de agua hoy.","Revisa medicamentos y el agua del grifo."],prod:"JBL Biotopol"}},
+  sio2:{alto:{nat:["Comprueba el silicato del grifo.","Cambio parcial de agua."],prod:"JBL SilicatEx"}},
+  o2:{bajo:{nat:["Más movimiento de superficie (salida del filtro hacia arriba).","Si la temperatura es alta, bájala."],prod:"bomba de aire JBL ProSilent"}}
+};
+
+/* ================== DATOS INICIALES ================== */
+const SEED = {
+  version:2,
+  acuario:{nombre:"Acuario 60 L",medidas:"59 × 30 × 35 cm",litros:48,desde:"2026-07-30",estado:"Comunitario"},
+  vigilancia:{hasta:"2026-12-07",motivo:"Se retiró el filtro de serie el 30/11."},
+  plantas:["vallisneria","cryptocoryne","anubias","bucephalandra","bacopa","poto"],
+  mediciones:[
+    {f:"2026-10-29",h:"12:00",o:"Grifo",kit:"Anterior",nh3:0,no2:0,no3:0,ph:6.5,kh:3,khv:5,gh:4},
+    {f:"2026-10-29",h:"12:00",o:"Acuario",kit:"Anterior",temp:25,nh3:0,no2:0,no3:5,ph:6.5,kh:2,khv:5,gh:4},
+    {f:"2026-10-30",h:"13:15",o:"Acuario",kit:"Anterior",ph:7,kh:1,khv:5},
+    {f:"2026-11-02",h:"19:00",o:"Acuario",kit:"Anterior",temp:26,nh3:0,no2:0,no3:5,ph:6.5,kh:2,khv:5,gh:3},
+    {f:"2026-11-10",h:"16:30",o:"Acuario",kit:"Anterior",temp:25,nh3:0,no2:0,no3:10,ph:6.5,kh:2,khv:5,gh:3},
+    {f:"2026-11-12",h:"19:40",o:"Acuario",kit:"Anterior",kh:2,khv:5},
+    {f:"2026-11-16",h:"10:30",o:"Acuario",kit:"Anterior",ph:7,kh:2,khv:5},
+    {f:"2026-11-16",h:"10:30",o:"Grifo",kit:"Anterior",ph:6.5,kh:3,khv:5},
+    {f:"2026-11-18",h:"14:15",o:"Acuario",kit:"Anterior",ph:7,kh:2,khv:5,gh:4,n:"KH con 5 ml, poco preciso"},
+    {f:"2026-11-18",h:"14:45",o:"Acuario",kit:"Anterior",kh:1.5,khv:10,n:"KH con 10 ml: amarillo en la 3.ª gota (corregido de 1 a 1,5 el 29/11)."},
+    {f:"2026-11-22",h:"13:20",o:"Acuario",kit:"Anterior",temp:25,ph:7.5,kh:1.5,khv:10,n:"KH sobre 10 ml: 2 gotas azul, la 3.ª pasa a amarillo."},
+    {f:"2026-11-24",h:"18:00",o:"Acuario",kit:"Anterior",temp:25,nh3:0,no2:0,no3:10,ph:7,kh:2,khv:10,gh:5,n:"KH sobre 10 ml."},
+    {f:"2026-11-29",h:"16:00",o:"Acuario",kit:"Anterior",temp:25,no2:0,ph:7.5,kh:2,khv:10,gh:5},
+    {f:"2026-11-29",h:"16:00",o:"Grifo",kit:"Anterior",nh3:0,no2:0,no3:0,ph:7,kh:3,khv:10,gh:4,n:"KH 3 confirmado con 10 ml (6 gotas)."},
+    {f:"2026-12-01",h:"13:00",o:"Acuario",kit:"Anterior",temp:25,ph:7,kh:2.5,khv:10,khg:5,gh:5,ghv:5,ghg:5,nh3:0,no2:0,no3:20,
+      n:"Nitrato entre 20 y 40 en la tarjeta (89–177 mg/L). El mismo día el JBL dio 15."},
+    {f:"2026-12-01",h:"13:00",o:"Grifo",kit:"Anterior",no3:0,n:"Control del test de nitrato."},
+    {f:"2026-12-01",h:"16:00",o:"Acuario",kit:"JBL",temp:25,ph:7.4,phTest:"6,0–7,6",kh:2,khv:10,khg:4,gh:4,ghv:10,ghg:8,
+      nh4:0,nh4_lt:.05,no2:0,no2_lt:.01,no3:15,n:"Primera medición con el maletín JBL. pH entre 7,4 y 7,5. NO3 agitado 1 minuto, polvo disuelto."}
+  ],
+  mantenimiento:[
+    {f:"2026-10-28",t:"Cambio de agua",l:15,p:"AquaMaker",n:"Dosis no recordada."},
+    {f:"2026-11-02",t:"Cambio de agua",l:14,p:"AquaMaker",dosis:2.8},
+    {f:"2026-11-10",t:"Cambio de agua",l:15,p:"AquaMaker",dosis:3},
+    {f:"2026-11-12",t:"Coral (añadir piezas)",u:6,n:"6 piedras de coral en el filtro."},
+    {f:"2026-11-16",t:"Cambio de agua",l:13,p:"AquaMaker",dosis:2.6},
+    {f:"2026-11-18",t:"Coral (añadir piezas)",u:6,n:"6 piedras de coral más en el filtro."},
+    {f:"2026-11-24",t:"Cambio de agua",l:14.5,p:"AquaMaker",dosis:3},
+    {f:"2026-11-30",t:"Cambio de agua",l:14.5,p:"AquaMaker",dosis:3,n:"Retiramos el filtro antiguo y aumentamos el caudal del Fluval."}
+  ],
+  habitantes:[
+    {f:"2026-10-29",e:"Neón",m:"Inventario inicial",c:6,n:"Bajas anteriores sin fecha: 2 neones y 2 guppys macho."},
+    {f:"2026-10-29",e:"Corydora bronce",m:"Inventario inicial",c:3},
+    {f:"2026-10-29",e:"Guppy hembra",m:"Inventario inicial",c:1},
+    {f:"2026-10-29",e:"Guppy alevín",m:"Inventario inicial",c:2},
+    {f:"2026-10-29",e:"Tetra Cardenal",m:"Alta (compra)",c:4,n:"Se compraron pensando que eran neones."},
+    {f:"2026-11-10",e:"Guppy alevín",m:"Baja (muerte)",c:1,n:"No aparece el alevín más pequeño."}
+  ],
+  diario:[
+    {f:"2026-11-02",o:"Anubias con algas: pelos y puntos verdes.",a:"Vigilar; poner temporizador al enchufe de la luz."},
+    {f:"2026-11-02",o:"Muchos caracoles: sobrealimentación.",a:"Vigilar y reducir la comida."},
+    {f:"2026-11-07",o:"Huevos de corydoras en el cristal.",a:"Se recogen y se meten en una paridera de red."},
+    {f:"2026-11-10",o:"No queda ni un huevo en la paridera ni hay peces nuevos.",a:"Se retira y se limpia la paridera."},
+    {f:"2026-11-10",o:"Poda de vallisneria y limpieza de cristal."},
+    {f:"2026-11-12",o:"No conseguimos subir el KH con los cambios de agua.",a:"Se añaden 6 piedras de coral al filtro."},
+    {f:"2026-11-18",o:"El KH sigue sin subir; ronda entre 0 y 1.",a:"Se añaden 6 piedras de coral más."},
+    {f:"2026-11-24",o:"Parece que el coral funciona: GH y KH subieron algo a la vez."},
+    {f:"2026-11-30",o:"Retirado el filtro que traía de inicio el acuario; queda solo el filtro de mochila Fluval.",a:"Caudal del Fluval al máximo; iremos valorando."},
+    {f:"2026-12-01",o:"Llega el maletín JBL. Primera medición: sin amoniaco ni nitrito detectables tras quitar el filtro.",a:"El nitrato del kit anterior (89–177) no cuadra con el JBL (15): repetir con los dos kits sobre la misma agua."}
+  ],
+  cambios:[
+    {f:"2026-11-29",que:"Fuente de los rangos de peces",de:"—",a:"Seriously Fish (peces de criadero y acuario)",porque:"Decidido por Amael: no trabajamos con peces salvajes.",fuente:"Seriously Fish"},
+    {f:"2026-12-01",que:"Criterio general",de:"Rangos del Excel",a:"Sin límite decidido: acuario comunitario JBL. Prioridad a peces y plantas.",porque:"Decidido por Amael.",fuente:"Hoja de valores recomendados JBL"},
+    {f:"2026-12-01",que:"Plantas en el rango común",de:"Solo informativas",a:"Entran en el cruce de temperatura y pH",porque:"Decidido por Amael.",fuente:"Fichas de plantas"},
+    {f:"2026-12-01",que:"KH mínimo",de:"3 °d",a:"4 °d",porque:"JBL recomienda 5–16; NT Labs y el folleto del pH, al menos 4. Decidido por Amael.",fuente:"JBL / NT Labs"},
+    {f:"2026-12-01",que:"NH4",de:"0",a:"< 0,1 mg/L",porque:"Valor de la hoja del maletín.",fuente:"Hoja de valores recomendados JBL"},
+    {f:"2026-12-01",que:"Cu, O2, PO4, SiO2, Fe",de:"Excel / sin rango",a:"Cu <0,05 · O2 6–10 · PO4 <0,4 · SiO2 <1,2 · Fe 0,05–0,4",porque:"Valores de acuario comunitario.",fuente:"Hoja de valores recomendados JBL"},
+    {f:"2026-12-01",que:"Nitratos del kit anterior",de:"Válidos",a:"Posible lectura alta",porque:"El 01/12 dio 89–177 mg/L y el JBL 15 con la misma agua del día.",fuente:"Mediciones del 01/12"}
+  ]
+};
+const TAREAS = ["Cambio de agua","Limpieza filtro","Fertilizante","Acondicionador","Poda","Limpieza cristales","Sifonado","Medicación","Coral (añadir piezas)","Coral (retirar piezas)","Abono líquido","Abono cápsulas","Otro"];
+const MOVS = ["Alta (compra)","Nacimiento","Baja (muerte)","Baja (retirado)"];
+const ESTADOS = ["Comunitario","Vacío","Cuarentena","Hospital"];
+
+/* ================== ALMACÉN ================== */
+const KEY="acuarios_prueba_v2";
+let DB;
+function migrar(d){
+  for(const m of d.mediciones){
+    if(!m.kit) m.kit="Anterior";
+    if(m.kit==="Anterior"){
+      if(m.nh3!=null&&m.nh4==null){m.nh4_nt=m.nh3;m.nh4=+(m.nh3*NT.nh4.f).toFixed(2);delete m.nh3;}
+      for(const k of ["no2","no3"]) if(m[k]!=null&&m[k+"_nt"]==null){m[k+"_nt"]=m[k];m[k]=+(m[k]*NT[k].f).toFixed(k==="no3"?1:2);}
+      for(const k of ["nh4","no2","no3"]) if(m[k+"_nt"]===0&&m[k+"_lt"]==null) m[k+"_lt"]=+(NT[k].esc[1]*NT[k].f).toFixed(2);
+      if(m.no3!=null&&m.no3>0) m.no3_dudoso=true;
+    }
+  }
+  if(!("vigilancia" in d)) d.vigilancia=structuredClone(SEED.vigilancia);
+  if(!d.plantas) d.plantas=[...SEED.plantas];
+  if(!d.cambios) d.cambios=structuredClone(SEED.cambios);
+  return d;
+}
+function load(){ try{const s=localStorage.getItem(KEY); DB=migrar(s?JSON.parse(s):structuredClone(SEED));}catch(e){DB=migrar(structuredClone(SEED));} }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast("No se ha podido guardar en este móvil");} }
+load();
+
+/* ================== UTILIDADES ================== */
+const $=s=>document.querySelector(s);
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const ahoraHora=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const dias=iso=>{const a=new Date(iso+"T00:00:00"),b=new Date(hoyISO()+"T00:00:00");return Math.round((b-a)/864e5)};
+const fFecha=iso=>{const [y,m,d]=iso.split("-");return d+"/"+m+"/"+y.slice(2)};
+const hace=iso=>{const n=dias(iso);return n===0?"hoy":n===1?"ayer":"hace "+n+" días"};
+const num=(v,dec)=>v==null?"—":Number(v).toLocaleString("es-ES",{minimumFractionDigits:0,maximumFractionDigits:dec??2});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const conf=c=>c==="S"?'<span class="badge b-seg">Seguro</span>':c==="P"?'<span class="badge b-pro">Probable</span>':'<span class="badge b-sup">Suposición</span>';
+const srcTxt=k=>{const s=SRC[k];if(!s)return"";return s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)};
+let toastT;function toast(t,ms){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),ms||1800)}
+const ordMed=()=>[...DB.mediciones].sort((a,b)=>(b.f+b.h).localeCompare(a.f+a.h));
+function addDias(iso,n){const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+/* Valor tal como se muestra: "<0,05", ">6", "15" */
+function fmtVal(m,k){const p=PK[k];if(!m||m[k]==null)return"—";if(m[k+"_lt"]!=null)return"<"+num(m[k+"_lt"],p?.dec);if(m[k+"_gt"])return">"+num(m[k],p?.dec);return num(m[k],p?.dec);}
+/* Escala: "<0,05" → {v:0,lt:0.05,t:"<0,05"} */
+function itemEsc(x){if(typeof x==="number")return {v:x,t:num(x,3)};const n=parseFloat(x.slice(1).replace(",","."));return x[0]==="<"?{v:0,lt:n,t:x}:{v:n,gt:true,t:x};}
+
+/* ================== CÁLCULOS ================== */
+function poblacion(){
+  const t={};
+  for(const h of DB.habitantes){const s=(h.m==="Inventario inicial"||h.m==="Alta (compra)"||h.m==="Nacimiento")?1:-1;t[h.e]=(t[h.e]||0)+s*h.c;}
+  return t;
+}
+function especiesPresentes(){
+  const pob=poblacion(),out={};
+  for(const [nombre,c] of Object.entries(pob)){if(c<=0)continue;const id=ESPECIE_DE[nombre];if(!id)continue;(out[id]=out[id]||{c:0,nombres:[]});out[id].c+=c;out[id].nombres.push(nombre);}
+  for(const id of (DB.plantas||[])) if(FICHAS[id]&&!out[id]) out[id]={c:null,nombres:[FICHAS[id].n]};
+  return out;
+}
+/* Rango que se aplica a cada parámetro, con su origen */
+function rangoDe(k){
+  if(["temp","ph","gh","kh"].includes(k)){
+    const pres=Object.keys(especiesPresentes()).filter(id=>FICHAS[id].rangos&&FICHAS[id].rangos[k]);
+    if(pres.length){
+      let min=-Infinity,max=Infinity,quienMin="",quienMax="";
+      for(const id of pres){const [a,b]=FICHAS[id].rangos[k];if(a>min){min=a;quienMin=FICHAS[id].n;}if(b<max){max=b;quienMax=FICHAS[id].n;}}
+      return {min,max,orig:"ficha",vacio:min>max,quienMin,quienMax,txt:`Fichas: ${num(min,1)}–${num(max,1)}`};
+    }
+  }
+  const j=JBL_COM[k];if(!j)return null;
+  const t=TUS_LIMITES[k]||{};
+  const r={min:t.min??j.min,max:t.max??j.max,ex:t.max!=null?false:!!j.ex,
+           origMin:t.min!=null?"tu límite":"JBL",origMax:t.max!=null?"tu límite":"JBL",nota:t.nota||""};
+  r.orig=(t.min!=null||t.max!=null)?"tu límite":"JBL";
+  const p=PK[k];
+  r.txt=(r.min===0?(r.ex?`${r.origMax==="JBL"?"JBL":"Tu límite"}: <${num(r.max,p.dec)}`:`${r.origMax==="JBL"?"JBL":"Tu límite"}: ≤${num(r.max,p.dec)}`)
+        :`${r.orig==="JBL"?"JBL":"Tu límite / JBL"}: ${num(r.min,p.dec)}–${num(r.max,p.dec)}`);
+  if(r.max===0) r.txt="Tu límite: 0";
+  return r;
+}
+function quejas(k,v){
+  const out=[];
+  for(const id of Object.keys(especiesPresentes())){const r=FICHAS[id].rangos&&FICHAS[id].rangos[k];if(!r)continue;
+    if(v<r[0])out.push({id,lado:"bajo",lim:r[0]});else if(v>r[1])out.push({id,lado:"alto",lim:r[1]});}
+  return out;
+}
+function ultimo(k,origen="Acuario"){ for(const m of ordMed()) if(m.o===origen && m[k]!=null) return m; return null; }
+function nh3Calc(nh4,ph,t){const T=273.15+(t??25);const pKa=0.09018+2729.92/T;return nh4*(1/(1+10**(pKa-ph)))*17.03/18.04;}
+const co2Calc=(kh,ph)=>3*kh*10**(7-ph);
+/* Estado de un parámetro: ok · lim (en el límite) · warn (fuera de rango) · bad (actuar hoy) · off · info */
+function estadoParam(k){
+  const m=ultimo(k);const r=rangoDe(k);
+  if(!m)return {st:"off",txt:"Sin medir",r};
+  const v=m[k];
+  if(!r)return {st:"info",txt:"Solo informativo",v,m,r};
+  let st="ok",txt="Correcto",lado=null,detalle="";
+  if(r.orig==="ficha"){
+    const q=quejas(k,v);
+    if(q.length){st="warn";lado=q[0].lado;txt=q.map(x=>(x.lado==="bajo"?"Bajo":"Alto")+" para "+FICHAS[x.id].n).join(" · ");
+      detalle=q.map(x=>`${FICHAS[x.id].n} (${x.lado==="bajo"?"mín.":"máx."} ${num(x.lim,PK[k].dec)})`).join(", ");}
+    else if(!r.vacio&&(v===r.min||v===r.max)){st="lim";txt="En el límite";}
+    if(st!=="warn"&&k==="ph"&&v>7.5){st="warn";lado="alto";txt="Pasa del límite del coral";detalle="Tu regla: si el pH pasa de 7,5, retirar 2 piezas de coral.";}
+  }else{
+    const bajo=v<r.min, alto=r.ex?v>=r.max&&!(m[k+"_lt"]!=null&&m[k+"_lt"]<=r.max):v>r.max;
+    if(bajo||alto){st="warn";lado=bajo?"bajo":"alto";txt=bajo?"Bajo":"Alto";
+      detalle=(bajo?(r.origMin==="tu límite"?"Tu mínimo: ":"Mínimo JBL: ")+num(r.min,PK[k].dec):(r.origMax==="tu límite"?"Tu máximo: ":"Máximo JBL: ")+(r.ex?"<":"")+num(r.max,PK[k].dec))+" "+PK[k].u;}
+    else if(!r.ex&&r.min!==r.max&&((r.max>0&&v===r.max)||(r.min>0&&v===r.min))){st="lim";txt="En el límite";}
+  }
+  if(URGENTE[k]&&URGENTE[k](v)){st="bad";txt="Actuar hoy";}
+  if(dias(m.f)>14&&(st==="ok"||st==="lim")){st="off";txt="Medición antigua";}
+  return {st,txt,v,m,r,lado,detalle};
+}
+function ultimaTarea(t){const l=DB.mantenimiento.filter(x=>x.t===t).sort((a,b)=>b.f.localeCompare(a.f));return l[0]||null;}
+function piezasCoral(){let n=0;for(const x of DB.mantenimiento){if(x.t==="Coral (añadir piezas)")n+=+x.u||0;if(x.t==="Coral (retirar piezas)")n-=+x.u||0;}return n;}
+function vigilanciaActiva(){const v=DB.vigilancia;return !!(v&&v.hasta&&hoyISO()<=v.hasta);}
+function textoAcciones(k,lado){
+  const a=ACCIONES[k]&&ACCIONES[k][lado];if(!a)return {nat:[],prod:""};return a;
+}
+function avisos(){
+  const A=[];
+  for(const p of P){
+    const e=estadoParam(p.k);if(!e.m)continue;
+    if(e.st==="warn"||e.st==="bad"){
+      const lado=e.lado||(URGENTE[p.k]&&p.k==="o2"?"bajo":"alto");
+      A.push({c:e.st,ic:e.st==="bad"?"🚨":"⚠️",t:`${p.n} ${fmtVal(e.m,p.k)}${p.u?" "+p.u:""} — ${e.txt}`,
+        d:(e.r.orig==="ficha"&&e.detalle&&!e.detalle.startsWith("Tu regla")?"Fuera del rango de: ":"")+(e.detalle||""),
+        acc:textoAcciones(p.k,lado),org:e.r.orig==="ficha"?"ficha":(lado==="bajo"?e.r.origMin:e.r.origMax)||e.r.orig});
+    }
+  }
+  for(const k of ["temp","ph","gh"]){const r=rangoDe(k);if(r&&r.vacio)A.push({c:"warn",ic:"⛔",t:`${PK[k].n}: no hay rango común`,d:`${r.quienMin} pide como mínimo ${num(r.min)} y ${r.quienMax} como máximo ${num(r.max)}.`});}
+  const pres=especiesPresentes();
+  for(const [id,x] of Object.entries(pres)){const g=FICHAS[id].grupoMin;if(g&&x.c!=null&&x.c<g)A.push({c:"warn",ic:"👥",t:`${FICHAS[id].n}: ${x.c} de ${g}`,d:`La ficha recomienda un grupo de al menos ${g}.`,org:"ficha"});}
+  const ca=ultimaTarea("Cambio de agua");
+  if(!ca)A.push({c:"warn",ic:"🪣",t:"Sin cambios de agua registrados",d:""});
+  else{const n=dias(ca.f);if(n>7)A.push({c:"warn",ic:"🪣",t:"Toca cambio de agua",d:`El último fue ${hace(ca.f)} (${fFecha(ca.f)}).`});
+       else A.push({c:"info",ic:"🪣",t:`Cambio de agua: ${hace(ca.f)}`,d:`Próximo antes del ${fFecha(addDias(ca.f,7))}.`});}
+  if(vigilanciaActiva()){
+    const hoyOk=DB.mediciones.some(m=>m.o==="Acuario"&&m.f===hoyISO()&&m.nh4!=null&&m.no2!=null);
+    if(!hoyOk)A.push({c:"warn",ic:"🧪",t:"Control diario pendiente hoy",d:`Temperatura, pH, NH4 y NO2. ${DB.vigilancia.motivo} Hasta el ${fFecha(DB.vigilancia.hasta)}.`});
+    else A.push({c:"info",ic:"🧪",t:"Control diario hecho hoy",d:`Vigilancia hasta el ${fFecha(DB.vigilancia.hasta)}.`});
+  }
+  if(ca&&dias(ca.f)>=6){
+    const desde=addDias(hoyISO(),-1);
+    const hecha=DB.mediciones.some(m=>m.o==="Acuario"&&m.f>=desde&&P.filter(p=>m[p.k]!=null).length>=COMPLETA_MIN);
+    if(!hecha)A.push({c:"warn",ic:"📋",t:"Toca medición completa",d:"Antes del cambio de agua: así ves cómo está el acuario en su peor momento de la semana."});
+  }
+  const al=ultimaTarea("Abono líquido");
+  if(al&&dias(al.f)>7)A.push({c:"warn",ic:"🧪",t:"Toca abono líquido",d:`Último ${hace(al.f)}. Semanal, tras el cambio.`});
+  const cp=ultimaTarea("Abono cápsulas");
+  if(cp&&dias(cp.f)>60)A.push({c:"warn",ic:"💊",t:"Renovar cápsulas",d:`Últimas ${hace(cp.f)}. Duran 1–2 meses.`});
+  return A.sort((a,b)=>({bad:0,warn:1,info:2}[a.c]-{bad:0,warn:1,info:2}[b.c]));
+}
+
+/* ================== TEMPORIZADORES ================== */
+const TIMERS={}; let AC=null;
+function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.25,AC.currentTime);o.start();o.stop(AC.currentTime+.6);}catch(e){}}
+function minutosDe(k){return MED.kit==="Anterior"?(NT[k]?.t||0):(TIEMPO_JBL[k]||0);}
+window.timer=k=>{
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  if(TIMERS[k]){delete TIMERS[k];pintaTimers();return;}
+  const min=minutosDe(k);if(!min)return;
+  TIMERS[k]={fin:Date.now()+min*60000,min,n:PK[k].n};pintaTimers();
+};
+function pintaTimers(){
+  for(const b of document.querySelectorAll("[data-tm]")){
+    const k=b.dataset.tm,t=TIMERS[k];
+    if(!t){b.textContent=`⏱ ${minutosDe(k)} min`;b.classList.remove("run","fin");continue;}
+    const s=Math.max(0,Math.round((t.fin-Date.now())/1000));
+    b.textContent=s>0?`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"✔ Leer ya";b.classList.toggle("run",s>0);b.classList.toggle("fin",s===0);
+  }
+}
+setInterval(()=>{
+  for(const [k,t] of Object.entries(TIMERS)){
+    if(!t.avisado&&Date.now()>=t.fin){t.avisado=true;beep();try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}toast(`${t.n}: ya puedes leer`,5000);}
+  }
+  pintaTimers();
+},1000);
+
+/* ================== VISTAS ================== */
+let VISTA="panel", FICHA_ABIERTA=null;
+function header(){
+  const a=DB.acuario;
+  $("#tName").textContent=a.nombre;
+  $("#tSub").textContent=`${a.medidas} · ${a.litros} L reales · día ${dias(a.desde)}`;
+  const col={Comunitario:"var(--ok)",Vacío:"var(--off)",Cuarentena:"var(--warn)",Hospital:"var(--bad)"}[a.estado];
+  $("#estadoBtn").innerHTML=`<span class="dot" style="background:${col}"></span>${a.estado}`;
+}
+function render(){
+  header();
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===VISTA));
+  const v=$("#view");
+  v.innerHTML=VISTA==="panel"?vPanel():VISTA==="medir"?vMedir():VISTA==="diario"?vDiario():vFichas();
+  if(VISTA==="medir")bindMedir();
+  window.scrollTo(0,0);
+}
+function spark(k){
+  const pts=ordMed().filter(m=>m.o==="Acuario"&&m[k]!=null).slice(0,8).reverse();
+  if(pts.length<2)return"";
+  const p=PK[k],[a,b]=p.sc,W=140,H=28;
+  const xy=pts.map((m,i)=>[i*(W/(pts.length-1)),H-3-((Math.min(Math.max(m[k],a),b)-a)/(b-a))*(H-6)]);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="#4fd1c5" stroke-width="2" stroke-linejoin="round" points="${xy.map(x=>x.join(",")).join(" ")}"/>${xy.map((x,i)=>`<circle cx="${x[0]}" cy="${x[1]}" r="2" fill="${pts[i].kit==="Anterior"?"#8fb5bb":"#4fd1c5"}"/>`).join("")}</svg>`;
+}
+function tarjeta(p){
+  const e=estadoParam(p.k);const r=e.r||{vacio:true,sin:true};const [a,b]=p.sc;
+  const pc=x=>Math.min(100,Math.max(0,(x-a)/(b-a)*100));
+  const rl=r.vacio||r.sin?"":`<div class="rg" style="left:${pc(r.min)}%;width:${Math.max(2,pc(r.max)-pc(r.min))}%"></div>`;
+  const mk=e.m?`<div class="mk" style="left:calc(${pc(e.v)}% - 2px)"></div>`:"";
+  const rtxt=r.sin?"Sin rango":r.vacio?"Sin rango común":r.txt;
+  const extra=[];
+  if(e.m&&e.m.kit==="Anterior")extra.push("kit anterior");
+  if(e.m&&p.gotas&&e.m[p.k+"v"])extra.push(e.m[p.k+"v"]+" ml");
+  if(e.m&&e.m[p.k+"_dil"])extra.push("diluida ×"+e.m[p.k+"_dil"]);
+  return `<div class="param">
+    <div class="top"><span class="nm">${p.n}</span><span class="dot bg-${e.st}"></span></div>
+    <div class="val">${e.m?fmtVal(e.m,p.k):"—"}<small>${p.u}</small></div>
+    <div class="when">${e.m?hace(e.m.f)+(extra.length?" · "+extra.join(" · "):""):"sin medir"}</div>
+    <div class="bar">${rl}${mk}</div><div class="rtxt">${rtxt}</div>
+    <div class="st c-${e.st}">${e.txt}</div>${limiteNT(p.k,e)}${dudoso(p.k,e)}${p.k==="nh4"?extraNH3(e):""}${spark(p.k)}</div>`;
+}
+function limiteNT(k,e){
+  if(!e.m||e.m.kit!=="Anterior"||!NT[k]||!NT[k].u||e.m[k+"_nt"]!==0)return"";
+  return `<div class="rtxt c-warn" style="margin-top:4px">El kit anterior no detecta menos de ${num(e.m[k+"_lt"],2)} mg/L.</div>`;
+}
+function dudoso(k,e){return e.m&&e.m[k+"_dudoso"]?`<div class="rtxt c-warn" style="margin-top:4px">Posible lectura alta (kit anterior).</div>`:"";}
+function extraNH3(e){
+  if(!e.m)return"";const ph=ultimo("ph"),t=ultimo("temp");
+  if(!ph)return`<div class="rtxt c-warn">NH3: falta un pH</div>`;
+  const v=nh3Calc(e.v,ph.ph,t?t.temp:25);
+  const dif=[];
+  if(ph.f!==e.m.f)dif.push(`el pH de ${hace(ph.f)}`);
+  if(!t)dif.push("25 °C supuestos");else if(t.f!==e.m.f)dif.push(`la temperatura de ${hace(t.f)}`);
+  const val=e.m.nh4_lt!=null?"<"+num(nh3Calc(e.m.nh4_lt,ph.ph,t?t.temp:25),3):num(v,3);
+  return `<div class="rtxt" style="margin-top:4px">NH3 libre calculado: <b>${val}</b> mg/L</div>`+
+    (dif.length&&e.v>0?`<div class="rtxt c-warn">Calculado con ${dif.join(" y ")}: poco fiable</div>`:"");
+}
+function tarjetaCO2(){
+  const kh=ultimo("kh"),ph=ultimo("ph");
+  const val=kh&&ph?co2Calc(kh.kh,ph.ph):null;
+  return `<div class="param"><div class="top"><span class="nm">CO2 <button class="info" onclick="abrirGuia('co2')">ⓘ</button></span><span class="dot bg-info"></span></div>
+    <div class="val">${val==null?"—":num(val,1)}<small>mg/L</small></div>
+    <div class="when">calculado con pH y KH</div>
+    <div class="rtxt" style="margin-top:8px">${kh&&ph?`pH ${num(ph.ph,1)} (${fFecha(ph.f)}) · KH ${num(kh.kh,1)} (${fFecha(kh.f)})`:"Faltan pH o KH"}</div>
+    ${kh&&ph&&kh.f!==ph.f?`<div class="rtxt c-warn">pH y KH de días distintos: poco fiable</div>`:""}
+    <div class="rtxt">Referencia JBL comunitario: 15–30</div>
+    <div class="st c-info">Solo informativo</div></div>`;
+}
+function htmlAviso(x){
+  let h=`<div class="alert a-${x.c}"><div class="ic">${x.ic}</div><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span>`;
+  if(x.org)h+=`<span class="org">Origen: ${esc(x.org)}</span>`;
+  if(x.acc&&(x.acc.nat.length||x.acc.prod)){
+    h+=`<details class="acc"><summary>Qué hacer</summary><ol>${x.acc.nat.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`+
+       (x.acc.prod?`<div class="prod">Último recurso (productos JBL): ${esc(x.acc.prod)}</div>`:"")+`</details>`;
+  }
+  return h+`</div></div>`;
+}
+function vPanel(){
+  const A=avisos();
+  const al=A.filter(x=>x.c!=="info"),info=A.filter(x=>x.c==="info");
+  let h=`<button class="btn sec" style="margin:4px 0 0" onclick="abrirResumen()">🤖 Resumen para Claude</button><h2>Avisos</h2>`;
+  h+=al.length?al.map(htmlAviso).join(""):`<div class="alert a-ok"><div class="ic">✅</div><div><b>Todo en orden</b><span>Ningún parámetro fuera de rango.</span></div></div>`;
+  h+=info.map(htmlAviso).join("");
+  h+=`<div class="alert a-info"><div class="ic">🪨</div><div><b>Coral en el filtro: ${piezasCoral()} piezas</b><span>Si el pH pasa de 7,5, retirar 2.</span></div></div>`;
+  h+=`<h2>Agua del acuario · última medición</h2><div class="grid">${P.map(tarjeta).join("")}${tarjetaCO2()}</div>`;
+  h+=`<p class="mut" style="margin:10px 4px 0">Temperatura, pH y GH: rango común de tus peces y plantas (fichas). KH y el resto: tus límites donde los hay y, si no, los de acuario comunitario de JBL. Rojo = actuar hoy; naranja = fuera de rango; amarillo = en el límite. Puntos grises de las gráficas = kit anterior.</p>`;
+  const pob=poblacion();
+  h+=`<h2>Población</h2><div class="card">`+Object.entries(pob).filter(([,c])=>c>0).map(([n,c])=>{
+     const id=ESPECIE_DE[n];return `<div class="row"><div class="l">${esc(n)}<small>${id?FICHAS[id].sci:""}</small></div><div class="r">${c}</div></div>`}).join("")+
+     `<div class="row"><div class="l">Total</div><div class="r">${Object.values(pob).filter(c=>c>0).reduce((a,b)=>a+b,0)}</div></div></div>`;
+  h+=`<button class="btn sec" onclick="abrirMovimiento()">＋ Alta o baja de peces</button>`;
+  const gr=P.filter(p=>["ph","kh","gh","no3"].includes(p.k)).map(p=>{const m=ultimo(p.k,"Grifo");return `<div class="row"><div class="l">${p.n}<small>${m?fFecha(m.f)+(m.kit==="Anterior"?" · kit anterior":""):"sin medir"}</small></div><div class="r">${m?fmtVal(m,p.k):"—"} <span class="mut">${p.u}</span></div></div>`}).join("");
+  h+=`<h2>Agua del grifo</h2><div class="card">${gr}</div>`;
+  return h;
+}
+
+/* ---- Medir ---- */
+let MED={};
+function vMedir(){
+  const rut=vigilanciaActiva()?"diario":"libre";
+  MED={o:RUTINAS[rut].o,rut,kit:"JBL",phTest:"6,0–7,6",g:{kh:{n:null,v:10},gh:{n:null,v:10}},sel:{},dil:{},armado:false};
+  let h=`<h2>Nueva medición</h2>
+  <div class="chips" id="rutChips">${Object.entries(RUTINAS).map(([id,r])=>`<button class="chip ${id===rut?"on":""}" data-rut="${id}">${r.n}</button>`).join("")}</div>
+  <p class="mut" id="rutDesc" style="margin:8px 4px 12px">${RUTINAS[rut].d}</p>
+  <div class="seg" id="segO"><button class="${MED.o==="Acuario"?"on":""}" data-o="Acuario">🐠 Acuario</button><button class="${MED.o==="Grifo"?"on":""}" data-o="Grifo">🚰 Grifo</button></div>
+  <div class="two"><div class="field"><label>Fecha</label><input type="date" id="mF" value="${hoyISO()}"></div>
+  <div class="field"><label>Hora</label><input type="time" id="mH" value="${ahoraHora()}"></div></div>
+  <div class="field"><label>Kit</label><div class="chips"><button class="chip on" data-kit="JBL">Maletín JBL</button><button class="chip" data-kit="Anterior">Kit anterior</button></div></div>
+  <p class="mut" style="margin:14px 4px 0">Toca el valor que leas. ⏱ arranca la cuenta atrás de cada test; ⓘ explica cómo se mide.</p>
+  <div id="bloques">${P.map(bloque).join("")}</div>
+  <div class="field"><label>Notas</label><textarea id="mN" placeholder="Color dudoso, lo que veas…"></textarea></div>
+  <div class="alert a-warn" id="faltaAviso" style="display:none;margin-top:14px"><div class="ic">⚠️</div><div><b id="faltaT"></b><span>Sin ellos el NH3 no se puede calcular bien. Puedes guardar igualmente.</span></div></div>
+  <button class="btn" id="mSave">Guardar medición</button>`;
+  return h;
+}
+function escalaActual(k){
+  if(MED.kit==="Anterior"){return NT[k]?NT[k].esc.map(v=>({v,t:num(v,2)})):null;}
+  if(k==="ph")return ESC_JBL.ph[MED.phTest].map(v=>({v,t:num(v,1)}));
+  return ESC_JBL[k]?ESC_JBL[k].map(itemEsc):null;
+}
+function bloque(p){
+  const k=p.k, ult=ultimo(k,"Acuario");
+  const ultTxt=`última: ${ult?fmtVal(ult,k)+" · "+fFecha(ult.f):"—"}`;
+  const info=` <button class="info" data-g="${k}">ⓘ</button>`;
+  if(k==="temp") return `<div class="pblk" data-pk="temp"><div class="step" id="st_temp"><div class="nm">Temperatura <span class="mut">°C</span><small>${ultTxt}</small></div>
+      <button data-d="-1" data-k="temp">−</button><div class="v empty" id="v_temp">—</div><button data-d="1" data-k="temp">+</button></div></div>`;
+  if(p.gotas){const d=MED.g[k];
+    return `<div class="pblk" data-pk="${k}"><div class="step" id="st_${k}"><div class="nm">${p.n}${info}<small id="res_${k}">gotas hasta el cambio de color · ${ultTxt}</small></div>
+      <button data-d="-1" data-k="${k}">−</button><div class="v empty" id="v_${k}">—</div><button data-d="1" data-k="${k}">+</button></div>
+      <div class="chips" style="margin:6px 0 0 4px"><span class="mut" style="align-self:center">Muestra:</span>
+      <button class="chip ${d.v===5?"on":""}" data-vol="5" data-p="${k}">5 ml</button><button class="chip ${d.v===10?"on":""}" data-vol="10" data-p="${k}">10 ml</button></div></div>`;}
+  /* tests de color */
+  const e=escalaActual(k);
+  if(!e) return `<div class="pblk" data-pk="${k}"><div class="ctest off"><div class="nm">${p.n} <span class="mut">${p.u}</span></div><div class="mut">No está en el kit anterior.</div></div></div>`;
+  const nt=MED.kit==="Anterior"&&NT[k]&&NT[k].u;
+  let h=`<div class="pblk" data-pk="${k}"><div class="ctest" id="st_${k}"><div class="ctop"><div class="nm">${p.n} <span class="mut">${nt?NT[k].u+" (tarjeta)":p.u}</span>${info}<small id="res_${k}">${ultTxt}</small></div>`+
+        (minutosDe(k)?`<button class="tm" data-tm="${k}" onclick="timer('${k}')">⏱ ${minutosDe(k)} min</button>`:"")+`</div>`;
+  if(k==="ph"&&MED.kit!=="Anterior") h+=`<div class="chips sm" id="phTests"><span class="mut" style="align-self:center">Test:</span>${TESTS_PH.map(t=>`<button class="chip ${t===MED.phTest?"on":""}" data-pht="${t}">${t}</button>`).join("")}</div>`;
+  h+=`<div class="esc" id="esc_${k}">${e.map((x,i)=>`<button class="ev2" data-k="${k}" data-i="${i}">${esc(x.t)}</button>`).join("")}</div>`;
+  if(DILUIBLE.includes(k)&&MED.kit!=="Anterior") h+=`<div class="dil"><span class="mut">Muestra:</span><select data-dil="${k}"><option value="1">sin diluir</option><option value="2">diluida ×2</option><option value="5">diluida ×5</option><option value="10">diluida ×10</option></select></div>`;
+  if(k==="ph") h+=`<div class="mut" id="phAviso" style="margin:6px 2px 0"></div>`;
+  if(k==="no3"&&MED.kit!=="Anterior") h+=`<div class="mut" style="margin:6px 2px 0">Agita 1 minuto de reloj. Fila de agua dulce.</div>`;
+  return h+`</div></div>`;
+}
+/* Valor final del test de color seleccionado */
+function valorColor(k){
+  const i=MED.sel[k];if(i==null)return null;const e=escalaActual(k);const x=e[i];
+  if(MED.kit==="Anterior"&&NT[k]){const val=+(x.v*NT[k].f).toFixed(k==="no3"?1:3);const lt=x.v===0&&NT[k].u?+(NT[k].esc[1]*NT[k].f).toFixed(2):null;return {v:val,lt,leido:x.t,nt:x.v};}
+  const d=+(MED.dil[k]||1);
+  return {v:+(x.v*d).toFixed(3),lt:x.lt!=null?+(x.lt*d).toFixed(3):null,gt:!!x.gt,leido:x.t,dil:d>1?d:null};
+}
+function pintaColor(k){
+  document.querySelectorAll(`#esc_${k} .ev2`).forEach(b=>b.classList.toggle("on",+b.dataset.i===MED.sel[k]));
+  const st=$("#st_"+k);if(st)st.classList.toggle("set",MED.sel[k]!=null);
+  const vc=valorColor(k),res=$("#res_"+k);if(!res)return;
+  if(!vc){res.textContent="sin medir";return;}
+  const p=PK[k];
+  if(MED.kit==="Anterior"&&NT[k]&&NT[k].u) res.textContent=`${vc.leido} ${NT[k].u} = ${vc.lt!=null?"<"+num(vc.lt,2):num(vc.v,2)} mg/L ${p.n}`;
+  else res.textContent=`Leído: ${vc.leido}${vc.dil?` × ${vc.dil} = ${vc.lt!=null?"<"+num(vc.lt,3):num(vc.v,3)}`:""} ${p.u}`;
+  if(k==="ph")avisoPH();
+}
+const valorGotas=k=>{const d=MED.g[k];return d.n==null?null:d.n*(d.v===10?.5:1)};
+function pintaGotas(k){
+  const d=MED.g[k],el=$("#v_"+k);el.textContent=d.n??"—";el.classList.toggle("empty",d.n==null);
+  $("#st_"+k).classList.toggle("set",d.n!=null);
+  if(d.n!=null)$("#res_"+k).textContent=`${d.n} gotas con ${d.v} ml = ${PK[k].n} ${num(valorGotas(k),1)} °d`;
+}
+function avisoPH(){
+  const el=$("#phAviso");if(!el)return;const vc=valorColor("ph");const v=vc?vc.v:null;
+  el.textContent=(v!=null&&MED.kit!=="Anterior"&&MED.phTest==="6,0–7,6"&&v>=7.6)?"Estás en el tope de este test: repite con el 7,4–9,0.":
+                 (v!=null&&MED.kit!=="Anterior"&&MED.phTest==="7,4–9,0"&&v<=7.4)?"Estás en el fondo de este test: repite con el 6,0–7,6.":"";
+}
+function aplicaRutina(){
+  const r=RUTINAS[MED.rut];const cont=$("#bloques");
+  document.querySelectorAll(".pblk").forEach(b=>{b.style.display=(!r.k||r.k.includes(b.dataset.pk))?"":"none";});
+  const orden=r.k||P.map(p=>p.k);
+  for(const k of orden){const b=document.querySelector(`.pblk[data-pk="${k}"]`);if(b)cont.appendChild(b);}
+  $("#rutDesc").textContent=r.d;
+}
+function hayValor(k){if(k==="temp")return MED.temp!=null;return MED.sel[k]!=null;}
+function faltanParaNH3(){
+  if(!hayValor("nh4"))return [];
+  return [["ph","pH"],["temp","temperatura"]].filter(([k])=>!hayValor(k));
+}
+function rehacerBloques(){
+  const html=P.map(bloque).join("");$("#bloques").innerHTML=html;bindBloques();aplicaRutina();pintaTimers();
+}
+function bindBloques(){
+  document.querySelectorAll("[data-vol]").forEach(b=>b.onclick=()=>{const k=b.dataset.p;MED.g[k].v=+b.dataset.vol;document.querySelectorAll(`[data-vol][data-p="${k}"]`).forEach(x=>x.classList.toggle("on",x===b));pintaGotas(k);});
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();abrirGuia(b.dataset.g);});
+  document.querySelectorAll("[data-pht]").forEach(b=>b.onclick=()=>{MED.phTest=b.dataset.pht;MED.sel.ph=null;
+    document.querySelectorAll("[data-pht]").forEach(x=>x.classList.toggle("on",x===b));
+    const e=escalaActual("ph");$("#esc_ph").innerHTML=e.map((x,i)=>`<button class="ev2" data-k="ph" data-i="${i}">${esc(x.t)}</button>`).join("");bindEsc();pintaColor("ph");});
+  document.querySelectorAll("[data-dil]").forEach(s=>s.onchange=()=>{MED.dil[s.dataset.dil]=+s.value;pintaColor(s.dataset.dil);});
+  document.querySelectorAll(".step > button").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k,d=+b.dataset.d,p=PK[k];
+    if(p.gotas){const g=MED.g[k];let v=g.n;v=v==null?(d>0?1:null):v+d;if(v!=null&&v<1)v=null;g.n=v;pintaGotas(k);return;}
+    let v=MED.temp;
+    if(v==null){const u=ultimo("temp",MED.o);v=u?u.temp:25;}else v=+(v+d*p.step).toFixed(1);
+    MED.temp=v;const el=$("#v_temp");el.textContent=num(v,1);el.classList.remove("empty");$("#st_temp").classList.add("set");desarmar();
+  });
+  bindEsc();
+}
+function bindEsc(){
+  document.querySelectorAll(".ev2").forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=+b.dataset.i;MED.sel[k]=MED.sel[k]===i?null:i;pintaColor(k);desarmar();});
+}
+function desarmar(){
+  if(MED.armado&&!faltanParaNH3().length){MED.armado=false;$("#faltaAviso").style.display="none";$("#mSave").textContent="Guardar medición";$("#mSave").style.background="";}
+  document.querySelectorAll(".falta").forEach(x=>{const k=x.id.replace("st_","");if(hayValor(k))x.classList.remove("falta");});
+}
+function bindMedir(){
+  bindBloques();aplicaRutina();pintaTimers();
+  document.querySelectorAll("[data-rut]").forEach(b=>b.onclick=()=>{MED.rut=b.dataset.rut;document.querySelectorAll("[data-rut]").forEach(x=>x.classList.toggle("on",x===b));
+    MED.o=RUTINAS[MED.rut].o;document.querySelectorAll("#segO button").forEach(x=>x.classList.toggle("on",x.dataset.o===MED.o));aplicaRutina();});
+  document.querySelectorAll("#segO button").forEach(b=>b.onclick=()=>{MED.o=b.dataset.o;document.querySelectorAll("#segO button").forEach(x=>x.classList.toggle("on",x===b));});
+  document.querySelectorAll("[data-kit]").forEach(b=>b.onclick=()=>{if(MED.kit===b.dataset.kit)return;MED.kit=b.dataset.kit;MED.sel={};MED.dil={};
+    document.querySelectorAll("[data-kit]").forEach(x=>x.classList.toggle("on",x===b));rehacerBloques();
+    toast(MED.kit==="Anterior"?"Kit anterior: valores de la tarjeta NT Labs":"Maletín JBL");});
+  $("#mSave").onclick=()=>{
+    const falta=faltanParaNH3();
+    if(falta.length&&!MED.armado){
+      MED.armado=true;const txt="Falta "+falta.map(x=>x[1]).join(" y ");
+      $("#faltaT").textContent=txt;$("#faltaAviso").style.display="flex";
+      $("#mSave").textContent=txt+": guardar igualmente";$("#mSave").style.background="var(--warn)";
+      for(const [k] of falta){const b=document.querySelector(`.pblk[data-pk="${k}"]`);b.style.display="";$("#st_"+k).classList.add("falta");}
+      $("#st_"+falta[0][0]).scrollIntoView({behavior:"smooth",block:"center"});return;
+    }
+    const r={f:$("#mF").value||hoyISO(),h:$("#mH").value||"00:00",o:MED.o,kit:MED.kit,rut:MED.rut};let n=0;
+    if(MED.temp!=null){r.temp=MED.temp;n++;}
+    for(const k of ["kh","gh"]){const v=valorGotas(k);if(v!=null){r[k]=v;r[k+"v"]=MED.g[k].v;r[k+"g"]=MED.g[k].n;n++;}}
+    for(const p of P.filter(p=>p.color)){const vc=valorColor(p.k);if(!vc)continue;n++;
+      r[p.k]=vc.v;if(vc.lt!=null)r[p.k+"_lt"]=vc.lt;if(vc.gt)r[p.k+"_gt"]=true;if(vc.dil)r[p.k+"_dil"]=vc.dil;
+      if(MED.kit==="Anterior"&&NT[p.k]&&NT[p.k].u){r[p.k+"_nt"]=vc.nt;if(p.k==="no3"&&vc.v>0)r.no3_dudoso=true;}}
+    if(r.ph!=null&&MED.kit!=="Anterior")r.phTest=MED.phTest;
+    const nt=$("#mN").value.trim();if(nt)r.n=nt;
+    if(!n){toast("No has marcado ningún valor");return;}
+    DB.mediciones.push(r);save();toast("Medición guardada");VISTA="panel";render();
+  };
+}
+window.abrirGuia=k=>{
+  const ant=VISTA==="medir"&&MED.kit==="Anterior";
+  const items=ant?[...(GUIA_NT[k]||[["Kit anterior",f("Este test no está en tu kit NT Labs.","nt_folleto","S")]])]:[...(GUIA[k]||[]),...GUIA.general];
+  abrir(`<h3>${k==="co2"?"CO2":PK[k].n}: cómo se mide</h3><p class="mut">${ant?"Kit anterior: NT Labs Aquarium Lab.":"Maletín JBL ProAquaTest Lab."}</p><div style="height:10px"></div>`+
+    items.map(([t,x])=>`<div class="fd"><div class="k">${esc(t)} ${conf(x.c)}</div><div class="vv">${esc(x.v)}</div><div class="src">Fuente: ${srcTxt(x.s)}</div></div>`).join(""));
+};
+
+/* ---- Diario ---- */
+function filaMed(m){
+  const vals=P.filter(p=>m[p.k]!=null).map(p=>p.n+" "+fmtVal(m,p.k)+(m[p.k+"_dudoso"]?" (?)":""));
+  return `<div class="row"><div class="l">${fFecha(m.f)} ${m.h} <span class="mut">· ${m.o} · ${m.kit==="JBL"?"JBL":"kit anterior"}</span><small>${vals.join(" · ")}${m.n?"<br>"+esc(m.n):""}</small></div></div>`;
+}
+function vDiario(){
+  const ev=[
+    ...DB.diario.map((x,i)=>({tipo:"o",f:x.f,x,i})),
+    ...DB.mantenimiento.map((x,i)=>({tipo:"m",f:x.f,x,i})),
+    ...DB.habitantes.map((x,i)=>({tipo:"h",f:x.f,x,i}))
+  ].sort((a,b)=>b.f.localeCompare(a.f)||(a.tipo==="o"?1:-1));
+  let h=`<h2>Diario</h2><div class="btns"><button class="btn" onclick="abrirObs()">＋ Observación</button><button class="btn sec" onclick="abrirMant()">＋ Mantenimiento</button></div><div style="height:16px"></div><div class="tl">`;
+  let last="";
+  for(const e of ev){
+    const x=e.x;let t="",d="";
+    if(e.tipo==="o"){t="👁 "+esc(x.o);d=(x.p?`<div><b>Peces:</b> ${esc(x.p)}</div>`:"")+(x.a?`<div><b>Acción:</b> ${esc(x.a)}</div>`:"")+(x.r?`<div><b>Resultado:</b> ${esc(x.r)}</div>`:"");}
+    else if(e.tipo==="m"){t="🔧 "+esc(x.t)+(x.l?` · ${num(x.l,1)} L`:"")+(x.u?` · ${x.u} uds.`:"");
+      d=(x.p?`<div><b>Producto:</b> ${esc(x.p)}${x.dosis?` · ${num(x.dosis,1)} ml`:""}</div>`:"")+(x.l?`<div><b>Volumen:</b> ${Math.round(x.l/DB.acuario.litros*100)} % del agua</div>`:"")+(x.n?`<div>${esc(x.n)}</div>`:"");}
+    else {t=(x.m.startsWith("Baja")?"➖ ":"➕ ")+`${esc(x.e)}: ${esc(x.m)} (${x.c})`;d=x.n?`<div>${esc(x.n)}</div>`:"";}
+    const fh=e.f!==last?`<div class="d">${fFecha(e.f)} · ${hace(e.f)}</div>`:"";last=e.f;
+    h+=`<div class="ev ${e.tipo==="m"?"m":e.tipo==="h"?"med":""}">${fh}<div class="card"><div class="t">${t}</div>${d?`<div class="x">${d}</div>`:""}</div></div>`;
+  }
+  h+=`</div><h2>Mediciones</h2><div class="card">`+ordMed().slice(0,15).map(filaMed).join("")+`</div>`;
+  return h;
+}
+/* ---- Fichas ---- */
+function vFichas(){
+  if(FICHA_ABIERTA)return vFicha(FICHA_ABIERTA);
+  const pres=especiesPresentes();
+  let h=`<h2>Peces</h2>`;
+  for(const id of ["neon","cardenal","cory_bronce","guppy"]){const F=FICHAS[id];
+    h+=`<div class="card sp" onclick="verFicha('${id}')"><div class="em">${F.em}</div><div class="n"><b>${F.n}</b><i>${F.sci}</i></div><div class="cnt">${pres[id]?pres[id].c:0}</div></div>`;}
+  h+=`<h2>Plantas</h2>`;
+  for(const id of PLANTAS){const F=FICHAS[id];h+=`<div class="card sp" onclick="verFicha('${id}')"><div class="em">${F.em}</div><div class="n"><b>${F.n}</b><i>${F.sci}</i></div><div class="cnt">›</div></div>`;}
+  h+=`<p class="mut" style="margin:10px 4px">Cada dato lleva su fuente y su confianza. Los rangos de agua van como «Probable» porque cada fuente da cifras algo distintas; para peces se usan los de Seriously Fish (peces de acuario y de criadero). Peces y plantas entran en el rango común de temperatura y pH.</p>`;
+  return h;
+}
+function vFicha(id){
+  const F=FICHAS[id];
+  let h=`<button class="back" onclick="verFicha(null)">‹ Fichas</button>
+  <div class="card sp" style="margin-bottom:14px"><div class="em">${F.em}</div><div class="n"><b style="font-size:19px">${F.n}</b><i>${F.sci}</i></div></div><div class="card">`;
+  const rk=Object.keys(F.rangos||{});
+  if(rk.length){
+    h+=`<div class="fd"><div class="k">Rangos de agua ${conf(F.rc)}</div><table class="rtab">`+rk.map(k=>{const [a,b]=F.rangos[k];const p=PK[k];
+      const u=ultimo(k);let mk="";if(u){mk=u[k]<a||u[k]>b?` <span class="c-warn">(tienes ${fmtVal(u,k)})</span>`:` <span class="c-ok">✓</span>`;}
+      return `<tr><td>${p.n}${mk}</td><td>${num(a,p.dec)}–${num(b,p.dec)} ${p.u}</td></tr>`}).join("")+`</table>
+      <div class="src">Fuente: ${srcTxt(F.rs)}</div>${F.rnota?`<div class="src">Otra fuente: ${esc(F.rnota.v)} (${srcTxt(F.rnota.s)})</div>`:""}
+      ${F.tipo==="planta"?`<div class="src">En plantas, temperatura óptima. Entra en el rango común.</div>`:""}</div>`;
+  }
+  for(const [k,x] of F.d) h+=`<div class="fd"><div class="k">${esc(k)} ${conf(x.c)}</div><div class="vv">${esc(x.v)}</div><div class="src">Fuente: ${srcTxt(x.s)}</div></div>`;
+  return h+`</div>`;
+}
+window.verFicha=id=>{FICHA_ABIERTA=id;render();};
+
+/* ================== RESUMEN PARA CLAUDE ================== */
+function textoResumen(){
+  const a=DB.acuario,L=[];const ahora=new Date();
+  L.push(`RESUMEN DEL ACUARIO · ${a.nombre} (${a.medidas}, ${a.litros} L reales)`);
+  L.push(`Estado: ${a.estado} · día ${dias(a.desde)} desde el ${fFecha(a.desde)} · generado el ${fFecha(hoyISO())} a las ${ahoraHora()}`);
+  L.push("");
+  const pob=poblacion();
+  L.push("HABITANTES: "+Object.entries(pob).filter(([,c])=>c>0).map(([n,c])=>`${n} ${c}${ESPECIE_DE[n]?" ("+FICHAS[ESPECIE_DE[n]].sci+")":""}`).join("; "));
+  L.push("PLANTAS: "+(DB.plantas||[]).map(id=>FICHAS[id]?FICHAS[id].n+" ("+FICHAS[id].sci+")":id).join("; "));
+  L.push("");
+  L.push("RANGOS QUE APLICA LA APP:");
+  for(const p of P){const r=rangoDe(p.k);if(!r)continue;L.push(`- ${p.n}: ${r.vacio?"sin rango común":r.txt}${r.orig==="ficha"&&!r.vacio?` (límites: ${r.quienMin} / ${r.quienMax})`:""}`);}
+  L.push("");
+  L.push("ÚLTIMA MEDICIÓN DE CADA PARÁMETRO (acuario):");
+  for(const p of P){const e=estadoParam(p.k);if(!e.m){L.push(`- ${p.n}: sin medir`);continue;}
+    L.push(`- ${p.n}: ${fmtVal(e.m,p.k)}${p.u?" "+p.u:""} · ${fFecha(e.m.f)} ${e.m.h} · ${e.m.kit==="JBL"?"JBL":"kit anterior"}${e.m[p.k+"_dudoso"]?" · posible lectura alta":""} · ${e.txt}`);}
+  const kh=ultimo("kh"),ph=ultimo("ph"),nh=ultimo("nh4"),t=ultimo("temp");
+  if(kh&&ph)L.push(`- CO2 calculado (pH y KH): ${num(co2Calc(kh.kh,ph.ph),1)} mg/L`);
+  if(nh&&ph)L.push(`- NH3 libre calculado: ${nh.nh4_lt!=null?"<"+num(nh3Calc(nh.nh4_lt,ph.ph,t?t.temp:25),3):num(nh3Calc(nh.nh4,ph.ph,t?t.temp:25),3)} mg/L`);
+  L.push("");
+  L.push("EVOLUCIÓN (últimos valores, del más antiguo al más reciente):");
+  for(const k of ["ph","kh","gh","no3","nh4","no2","po4"]){
+    const pts=ordMed().filter(m=>m.o==="Acuario"&&m[k]!=null).slice(0,6).reverse();
+    if(pts.length)L.push(`- ${PK[k].n}: `+pts.map(m=>`${fmtVal(m,k)}${m.kit==="Anterior"?"*":""}${m[k+"_dudoso"]?"(?)":""} (${fFecha(m.f)})`).join(" → "));
+  }
+  L.push("  * = kit anterior (NT Labs). (?) = posible lectura alta.");
+  L.push("");
+  const gr=["ph","kh","gh","no3"].map(k=>{const m=ultimo(k,"Grifo");return m?`${PK[k].n} ${fmtVal(m,k)} (${fFecha(m.f)})`:null}).filter(Boolean);
+  if(gr.length){L.push("AGUA DEL GRIFO: "+gr.join("; "));L.push("");}
+  const A=avisos().filter(x=>x.c!=="info");
+  L.push("AVISOS ACTIVOS:");
+  L.push(A.length?A.map(x=>`- ${x.t}${x.d?" · "+x.d:""}`).join("\n"):"- Ninguno");
+  if(vigilanciaActiva())L.push(`- Vigilancia diaria hasta el ${fFecha(DB.vigilancia.hasta)}: ${DB.vigilancia.motivo}`);
+  L.push("");
+  const desde=addDias(hoyISO(),-21);
+  const mt=DB.mantenimiento.filter(x=>x.f>=desde).sort((a,b)=>a.f.localeCompare(b.f));
+  L.push("MANTENIMIENTO (últimas 3 semanas):");
+  L.push(mt.length?mt.map(x=>`- ${fFecha(x.f)}: ${x.t}${x.l?` ${num(x.l,1)} L`:""}${x.u?` (${x.u} uds.)`:""}${x.p?` · ${x.p}${x.dosis?" "+num(x.dosis,1)+" ml":""}`:""}${x.n?" · "+x.n:""}`).join("\n"):"- Nada registrado");
+  L.push(`Coral en el filtro: ${piezasCoral()} piezas.`);
+  L.push("");
+  const di=DB.diario.filter(x=>x.f>=desde).sort((a,b)=>a.f.localeCompare(b.f));
+  const hb=DB.habitantes.filter(x=>x.f>=desde);
+  L.push("DIARIO (últimas 3 semanas):");
+  L.push(di.length||hb.length?[...di.map(x=>`- ${fFecha(x.f)}: ${x.o}${x.a?" → Acción: "+x.a:""}${x.r?" → Resultado: "+x.r:""}`),...hb.map(x=>`- ${fFecha(x.f)}: ${x.e} · ${x.m} (${x.c})${x.n?" · "+x.n:""}`)].join("\n"):"- Nada registrado");
+  L.push("");
+  L.push("Datos generados por la app de control de acuarios. Lecturas de color hechas a ojo con el comparador.");
+  return L.join("\n");
+}
+window.abrirResumen=()=>{
+  const t=textoResumen();
+  abrir(`<h3>Resumen para Claude</h3><p class="mut">Cópialo y pégalo en el proyecto de Claude de este acuario.</p>
+    <textarea id="resTxt" readonly style="min-height:300px;font-size:13px;margin-top:10px">${esc(t)}</textarea>
+    <button class="btn" id="resCopy">📋 Copiar</button>`);
+  $("#resCopy").onclick=async()=>{
+    try{await navigator.clipboard.writeText(t);toast("Copiado");}
+    catch(e){const ta=$("#resTxt");ta.focus();ta.select();try{document.execCommand("copy");toast("Copiado");}catch(e2){toast("Selecciona el texto y cópialo a mano");}}
+  };
+};
+
+/* ================== HOJAS (formularios) ================== */
+function abrir(html){$("#sheet").innerHTML=`<div class="grab"></div><button class="back" style="float:right" onclick="cerrar()">✕ Cerrar</button>`+html;$("#ov").classList.add("on");$("#sheet").classList.add("on");}
+window.cerrar=cerrar;function cerrar(){$("#ov").classList.remove("on");$("#sheet").classList.remove("on");}
+$("#ov").onclick=cerrar;
+window.abrirObs=()=>{
+  abrir(`<h3>Nueva observación</h3>
+  <div class="field"><label>Fecha</label><input type="date" id="oF" value="${hoyISO()}"></div>
+  <div class="field"><label>Qué ves</label><textarea id="oO" placeholder="Síntoma, comportamiento, algas…"></textarea></div>
+  <div class="field"><label>Peces afectados</label><input id="oP" placeholder="Opcional"></div>
+  <div class="field"><label>Acción tomada</label><input id="oA" placeholder="Opcional"></div>
+  <div class="field"><label>Resultado</label><input id="oR" placeholder="Opcional (puedes añadirlo luego)"></div>
+  <button class="btn" id="oS">Guardar</button>`);
+  $("#oS").onclick=()=>{const o=$("#oO").value.trim();if(!o){toast("Escribe qué ves");return;}
+    const r={f:$("#oF").value||hoyISO(),o};["P","A","R"].forEach(c=>{const v=$("#o"+c).value.trim();if(v)r[c.toLowerCase()]=v;});
+    DB.diario.push(r);save();cerrar();toast("Observación guardada");render();};
+};
+window.abrirMant=()=>{
+  abrir(`<h3>Mantenimiento</h3>
+  <div class="field"><label>Fecha</label><input type="date" id="tF" value="${hoyISO()}"></div>
+  <div class="field"><label>Tarea</label><select id="tT">${TAREAS.map(t=>`<option>${t}</option>`).join("")}</select></div>
+  <div class="two"><div class="field"><label>Litros cambiados</label><input id="tL" inputmode="decimal" placeholder="—"></div>
+  <div class="field"><label>Unidades</label><input id="tU" inputmode="numeric" placeholder="—"></div></div>
+  <div class="two"><div class="field"><label>Producto</label><input id="tP" placeholder="—"></div>
+  <div class="field"><label>Dosis (ml)</label><input id="tD" inputmode="decimal" placeholder="—"></div></div>
+  <div class="field"><label>Notas</label><input id="tN" placeholder="Opcional"></div>
+  <button class="btn" id="tS">Guardar</button>`);
+  const nn=v=>{v=v.replace(",",".").trim();return v===""?null:+v;};
+  $("#tT").onchange=()=>{if($("#tT").value==="Cambio de agua"&&!$("#tP").value)$("#tP").value="AquaMaker";};
+  $("#tT").onchange();
+  $("#tS").onclick=()=>{const r={f:$("#tF").value||hoyISO(),t:$("#tT").value};
+    const l=nn($("#tL").value),u=nn($("#tU").value),d=nn($("#tD").value);
+    if(l!=null)r.l=l;if(u!=null)r.u=u;if(d!=null)r.dosis=d;
+    const p=$("#tP").value.trim(),n=$("#tN").value.trim();if(p&&(r.t==="Cambio de agua"||d!=null))r.p=p;if(n)r.n=n;
+    DB.mantenimiento.push(r);save();cerrar();toast("Mantenimiento guardado");render();};
+};
+window.abrirMovimiento=()=>{
+  const nombres=[...new Set([...Object.keys(ESPECIE_DE),...DB.habitantes.map(h=>h.e)])];
+  abrir(`<h3>Alta o baja</h3>
+  <div class="field"><label>Fecha</label><input type="date" id="hF" value="${hoyISO()}"></div>
+  <div class="field"><label>Especie</label><select id="hE">${nombres.map(n=>`<option>${n}</option>`).join("")}</select></div>
+  <div class="field"><label>Movimiento</label><select id="hM">${MOVS.map(m=>`<option>${m}</option>`).join("")}</select></div>
+  <div class="field"><label>Cantidad</label><input id="hC" inputmode="numeric" value="1"></div>
+  <div class="field"><label>Tanda / origen / causa</label><input id="hN" placeholder="Tienda, criador, causa de la baja…"></div>
+  <button class="btn" id="hS">Guardar</button>`);
+  $("#hS").onclick=()=>{const c=parseInt($("#hC").value,10);if(!(c>0)){toast("Cantidad no válida");return;}
+    const r={f:$("#hF").value||hoyISO(),e:$("#hE").value,m:$("#hM").value,c};const n=$("#hN").value.trim();if(n)r.n=n;
+    DB.habitantes.push(r);save();cerrar();toast("Guardado");render();};
+};
+$("#estadoBtn").onclick=()=>{
+  abrir(`<h3>Estado del acuario</h3><p class="mut">Cuando llegue el grande, el 60 L pasará a cuarentena u hospital.</p>
+  <div class="chips" style="margin-top:14px">${ESTADOS.map(e=>`<button class="chip ${e===DB.acuario.estado?"on":""}" data-e="${e}">${e}</button>`).join("")}</div>`);
+  document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{DB.acuario.estado=b.dataset.e;save();cerrar();render();});
+};
+$("#cfgBtn").onclick=()=>{
+  const cambios=[...(DB.cambios||[])].sort((a,b)=>b.f.localeCompare(a.f));
+  abrir(`<h3>Ajustes y datos</h3>
+  <div class="field"><label>Control diario hasta (vacío = sin vigilancia)</label><input type="date" id="cVig" value="${DB.vigilancia?.hasta||""}"></div>
+  <div class="field"><label>Motivo</label><input id="cVigM" value="${esc(DB.vigilancia?.motivo||"")}"></div>
+  <button class="btn sec" id="cVigS">Guardar vigilancia</button>
+  <h2>Registro de cambios de reglas</h2>
+  <div class="card">${cambios.map(c=>`<div class="row"><div class="l">${fFecha(c.f)} · ${esc(c.que)}<small>${esc(c.de)} → ${esc(c.a)}<br>${esc(c.porque)} · Fuente: ${esc(c.fuente)}</small></div></div>`).join("")}</div>
+  <h2>Datos de prueba</h2>
+  <p class="mut">Todo se guarda solo en este móvil. Haz una copia cada semana.</p>
+  <button class="btn" id="cExp">⬇︎ Exportar copia</button>
+  <label class="btn sec" style="text-align:center">⬆︎ Importar copia<input type="file" id="cImp" accept="application/json" hidden></label>
+  <button class="btn sec" id="cRes">Volver a los datos iniciales</button>
+  <p class="mut" style="margin-top:14px">Mediciones: ${DB.mediciones.length} · Diario: ${DB.diario.length} · Mantenimiento: ${DB.mantenimiento.length}</p>`);
+  $("#cVigS").onclick=()=>{const h=$("#cVig").value;DB.vigilancia=h?{hasta:h,motivo:$("#cVigM").value.trim()}:null;save();cerrar();toast("Vigilancia guardada");render();};
+  $("#cExp").onclick=()=>{const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`acuario60_copia_${hoyISO()}.json`;document.body.appendChild(a);a.click();a.remove();toast("Copia descargada");};
+  $("#cImp").onchange=ev=>{const fl=ev.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.mediciones||!d.acuario)throw 0;DB=migrar(d);save();cerrar();toast("Copia cargada");render();}catch(e){toast("Ese archivo no es una copia válida");}};rd.readAsText(fl);};
+  let armado=false;
+  $("#cRes").onclick=()=>{if(!armado){armado=true;$("#cRes").textContent="Pulsa otra vez: se borra lo añadido";$("#cRes").style.background="var(--bad)";return;}DB=migrar(structuredClone(SEED));save();cerrar();toast("Datos iniciales cargados");render();};
+};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{VISTA=b.dataset.v;FICHA_ABIERTA=null;render();});
+render();
+/* Instalable y sin conexión (solo en la web publicada, no en la vista de prueba) */
+if("serviceWorker" in navigator && location.protocol==="https:" && location.hostname.endsWith("github.io")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
