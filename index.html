@@ -440,6 +440,7 @@ const SEED = {
   version:2,
   acuario:{nombre:"Acuario S",medidas:"59 × 30 × 35 cm",litros:48,desde:"2026-07-30",estado:"Comunitario"},
   vigilancia:{hasta:"2026-12-07",motivo:"Se retiró el filtro de serie el 30/11."},
+  peces:["neon","cardenal","cory_bronce","guppy"],
   plantas:["vallisneria","cryptocoryne","anubias","bucephalandra","bacopa","poto"],
   mediciones:[
     {f:"2026-10-29",h:"12:00",o:"Grifo",kit:"Anterior",nh3:0,no2:0,no3:0,ph:6.5,kh:3,khv:5,gh:4},
@@ -511,7 +512,7 @@ const SEED_XL = {
     biotopo:"Amazónico",previsto:{peces:"8 discos, 40 borrachitos (Hemigrammus bleheri) y 12 Corydoras sterbai",
     plantas:"Echinodorus 'Bleherae' y 'Parviflorus', Sagittaria subulata, Phyllanthus fluitans y filodendros en riparium",
     arranque:"Ciclado sin peces con amoniaco"}},
-  vigilancia:null, plantas:[], mediciones:[], mantenimiento:[], habitantes:[],
+  vigilancia:null, peces:[], plantas:[], mediciones:[], mantenimiento:[], habitantes:[],
   diario:[{f:"2026-12-01",o:"Se da de alta el Acuario XL en la app, en construcción.",a:"Siguiente: fichas de sus peces y plantas."}],
   cambios:[]
 };
@@ -533,6 +534,7 @@ function migrar(d){
   if(!("vigilancia" in d)) d.vigilancia=structuredClone(SEED.vigilancia);
   if(!d.plantas) d.plantas=[...SEED.plantas];
   if(!d.cambios) d.cambios=[];
+  if(!d.peces) d.peces=d.acuario.nombre==="Acuario XL"?[]:[...SEED.peces];
   if(d.acuario.nombre==="Acuario 60 L") d.acuario.nombre="Acuario S";
   if(d.acuario.nombre==="Acuario XL"&&d.acuario.medidas==="230 × 65 × 60 cm"){}
   if(d.acuario.nombre==="Acuario XL"&&!d.acuario.sump)d.acuario.sump=SEED_XL.acuario.sump;
@@ -1004,11 +1006,15 @@ function vDiario(){
 function vFichas(){
   if(FICHA_ABIERTA)return vFicha(FICHA_ABIERTA);
   const pres=especiesPresentes();
+  const peces=(DB.peces||[]).filter(id=>FICHAS[id]),plantas=(DB.plantas||[]).filter(id=>FICHAS[id]);
+  if(!peces.length&&!plantas.length)return `<h2>Fichas</h2><div class="alert a-info"><div class="ic">📚</div><div><b>Todavía no hay fichas en este acuario</b><span>Se añadirán cuando estén comprobadas las de sus peces y plantas.</span></div></div>`;
   let h=`<h2>Peces</h2>`;
-  for(const id of ["neon","cardenal","cory_bronce","guppy"]){const F=FICHAS[id];
+  if(!peces.length)h+=`<p class="mut" style="margin:0 4px">Sin peces con ficha.</p>`;
+  for(const id of peces){const F=FICHAS[id];
     h+=`<div class="card sp" onclick="verFicha('${id}')"><div class="em">${F.em}</div><div class="n"><b>${F.n}</b><i>${F.sci}</i></div><div class="cnt">${pres[id]?pres[id].c:0}</div></div>`;}
   h+=`<h2>Plantas</h2>`;
-  for(const id of PLANTAS){const F=FICHAS[id];h+=`<div class="card sp" onclick="verFicha('${id}')"><div class="em">${F.em}</div><div class="n"><b>${F.n}</b><i>${F.sci}</i></div><div class="cnt">›</div></div>`;}
+  if(!plantas.length)h+=`<p class="mut" style="margin:0 4px">Sin plantas con ficha.</p>`;
+  for(const id of plantas){const F=FICHAS[id];h+=`<div class="card sp" onclick="verFicha('${id}')"><div class="em">${F.em}</div><div class="n"><b>${F.n}</b><i>${F.sci}</i></div><div class="cnt">›</div></div>`;}
   h+=`<p class="mut" style="margin:10px 4px">Cada dato lleva su fuente y su confianza. Los rangos de agua van como «Probable» porque cada fuente da cifras algo distintas; para peces se usan los de Seriously Fish (peces de acuario y de criadero). Peces y plantas entran en el rango común de temperatura y pH.</p>`;
   return h;
 }
