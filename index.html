@@ -303,6 +303,145 @@ const FICHAS = {
 };
 const ESPECIE_DE = {"Neón":"neon","Tetra Cardenal":"cardenal","Corydora bronce":"cory_bronce","Guppy hembra":"guppy","Guppy alevín":"guppy","Guppy macho":"guppy"};
 const PLANTAS = ["vallisneria","cryptocoryne","anubias","bucephalandra","bacopa","poto"];
+/* ================== FICHAS DEL ACUARIO XL (varias fuentes) ================== */
+Object.assign(SRC,{
+  oata_disco:{n:"OATA, asociación del comercio de peces ornamentales (disco)",u:"https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-discus/"},
+  sf_disco:{n:"Seriously Fish (disco)",u:"https://www.seriouslyfish.com/species/symphysodon-aequifasciatus/"},
+  foro_disco:{n:"Foros de aficionados al disco (FishLore y TFH)",u:"https://www.fishlore.com/aquariumfishforum/threads/growing-out-the-juvenile-discus.277248/"},
+  fk_bleheri:{n:"Fishkeeper (borrachito)",u:"https://www.fishkeeper.co.uk/fish/freshwater/characins/rummynose-tetra-"},
+  sf_bleheri:{n:"Seriously Fish (borrachito)",u:"https://www.seriouslyfish.com/species/hemigrammus-bleheri/"},
+  sf_sterbai:{n:"Seriously Fish (Corydoras sterbai)",u:"https://www.seriouslyfish.com/species/corydoras-sterbai/"},
+  fk_sterbai:{n:"Fishkeeper (Corydoras sterbai)",u:"https://www.fishkeeper.co.uk/databank/sterbas-cory-"},
+  fg_sagi:{n:"Flowgrow (Sagittaria subulata)",u:"https://flowgrow.de/db/aquaticplants/sagittaria-subulata-pusilla"},
+  fkw_sagi:{n:"Fishkeeping World (Sagittaria subulata)",u:"https://www.fishkeepingworld.com/dwarf-sagittaria"},
+  fg_tigre_r:{n:"Flowgrow (tiger lotus rojo)",u:"https://www.flowgrow.de/db/aquaticplants/nymphaea-lotus-rot"},
+  fg_tigre_v:{n:"Flowgrow (tiger lotus verde)",u:"https://flowgrow.de/db/aquaticplants/nymphaea-lotus-grun"},
+  tropica_guia:{n:"Guía de plantas de Tropica",u:"https://issuu.com/fasir/docs/tropica_plant_guide/72"},
+  aqs_tigre_v:{n:"Aquasabi (tiger lotus verde)",u:"https://aquasabi.com/Nymphaea-lotus-Green"},
+  fg_vall:{n:"Flowgrow (Vallisneria nana / gracilis)",u:"https://www.flowgrow.de/db/aquaticplants/vallisneria-gracilis"},
+  den_vall:{n:"Dennerle (Vallisneria nana)",u:"https://dennerleplants.com/en/plants/plantdetails/Vallisneria-nana-(386)/27938"},
+  fg_musgo:{n:"Flowgrow (musgo de Navidad)",u:"https://www.flowgrow.de/db/aquaticplants/vesicularia-montagnei-christmas-moss"},
+  wiki_musgo:{n:"The Aquarium Wiki (musgo de Navidad)",u:"https://theaquariumwiki.com/wiki/Xmas_moss"},
+  aa_musgo:{n:"Aquatic Arts (musgo de Navidad de laboratorio)",u:"https://AquaticArts.com/collections/moss-plants-on-mats/products/christmas-moss-tissue-culture"},
+  qm_echi:{n:"Quality Marine (Echinodorus bleheri)",u:"https://www.qualitymarine.com/news/echinodorus-bleheri/"},
+  af_echi:{n:"Aqua-fish (Echinodorus bleheri)",u:"https://en.aqua-fish.net/plants/echinodorus-bleheri"},
+  fg_echi:{n:"Flowgrow (Echinodorus 'Bleherae')",u:"https://flowgrow.de/db/aquaticplants/echinodorus-grisebachii-bleherae"},
+  den_trop:{n:"Dennerle (Echinodorus 'Tropica')",u:"https://dennerleplants.com/en/plants/plantdetails/Echinodorus-grisebachii-'Tropica'-(456)/27860"},
+  aqs_trop:{n:"Aquasabi (Echinodorus 'Tropica')",u:"https://aquasabi.com/Echinodorus-grisebachii-Tropica"},
+  eheim_parv:{n:"Eheim (Echinodorus parviflorus)",u:"https://eheim.com/ca_CA/detail/01909d36637a7017b773be90985bcfad"},
+  fg_phyl:{n:"Flowgrow (Phyllanthus fluitans)",u:"https://flowgrow.de/db/aquaticplants/phyllanthus-fluitans"},
+  bap_phyl:{n:"Biotope Aquarium Project (Phyllanthus fluitans)",u:"https://biotopeaquariumproject.com/plant/phyllanthus-fluitans-nkhardina/"},
+  qld_filo:{n:"Servicio de toxicología de Queensland (filodendro)",u:"https://www.poisonsinfo.health.qld.gov.au/plants-and-mushrooms/philodendron"},
+  sag_filo:{n:"Smart Aquarium Guide (filodendro en acuario)",u:"https://smartaquariumguide.com/?p=6460"}
+});
+/* fr: rangos por fuente. La app calcula: ideal = donde coinciden todas · tolerable = lo que acepta alguna */
+Object.assign(FICHAS,{
+  disco:{tipo:"pez",em:"🐠",n:"Disco",sci:"Symphysodon spp.",grupoMin:5,
+    fr:[{s:"oata_disco",r:{temp:[26,30],ph:[6.0,7.5],gh:[4,12]},nota:"Peces de criadero"},
+        {s:"sf_disco",r:{temp:[26,30],ph:[5.0,7.0],gh:[0,5]},nota:"No distingue salvajes y de criadero"}],
+    d:[["Origen",f("Cuenca del Amazonas (Colombia, Perú y Brasil): afluentes lentos y lagunas de selva, en agua profunda junto a raíces y rocas.","sf_disco","S")],
+       ["Tamaño máximo",f("Hasta unos 20 cm de ancho de adulto; crece despacio.","oata_disco","P")],
+       ["Espacio",f("Unos 50 L por adulto: 300 L para 6 adultos. Tu urna da para los 8.","oata_disco","P")],
+       ["Grupo",f("Al menos 5; mejor más. Solos o en grupos pequeños se estresan o los acosan.","oata_disco","S")],
+       ["Nitrato",f("No más de 20 mg/L (tu límite general es 25).","oata_disco","P")],
+       ["KH",f("3–10 °dKH.","oata_disco","P")],
+       ["Comida (adultos)",f("Alimento seco específico al menos una vez al día; mejor 2–3 tomas pequeñas. Solo lo que coman en pocos minutos.","oata_disco","P")],
+       ["Comida (juveniles)",f("4–6 tomas pequeñas al día para que crezcan bien; se reduce al acercarse al tamaño adulto (hacia los 9 meses).","foro_disco","U")],
+       ["Cambios de agua (adultos)",f("50 % al menos una vez por semana, con el agua tratada.","oata_disco","P")],
+       ["Cambios de agua (juveniles)",f("Muy frecuentes (los criadores llegan a hacerlos a diario) por la cantidad de comida.","foro_disco","U")],
+       ["Comportamiento y compañía",f("Tímido: necesita plantas y escondites. Compañeros: tetras medianos, corydoras, plecos y cíclidos enanos.","oata_disco","S")],
+       ["A vigilar",f("Colgado en superficie o quieto en el fondo, color más oscuro o pálido, se esconde más, respira más rápido, puntos blancos, algodones, aletas o escamas dañadas, adelgaza o come menos.","oata_disco","S")]]},
+  bleheri:{tipo:"pez",em:"🐟",n:"Borrachito",sci:"Hemigrammus bleheri (ahora Petitella bleheri)",grupoMin:10,
+    fr:[{s:"fk_bleheri",r:{temp:[22,28],ph:[5.5,7.5],gh:[1,18]},nota:"Peces criados en acuario"},
+        {s:"sf_bleheri",r:{temp:[23,26],ph:[5.5,7.0],gh:[2,15]}}],
+    d:[["Origen",f("Ríos de aguas negras del río Meta y del río Negro (Colombia y Brasil).","sf_bleheri","S")],
+       ["Tamaño máximo",f("4–5 cm.","fk_bleheri","S")],
+       ["Grupo",f("Al menos 10 (Seriously Fish); 20 o más se ven mejor (Fishkeeper). Con pocos lo pasa mal.","fk_bleheri","S")],
+       ["Comida",f("Omnívoro de boca pequeña: escamas o microgránulos más congelado pequeño (larva de mosquito, artemia, dafnia). Dieta variada para el color.","fk_bleheri","S")],
+       ["Comportamiento y compañía",f("Muy pacífico. Se lleva bien con discos en acuarios grandes.","fk_bleheri","S")],
+       ["Señal de alarma",f("Pierde el rojo de la cabeza con nitrato alto, agua alcalina o mala calidad del agua: sirve de aviso.","fk_bleheri","P")]]},
+  sterbai:{tipo:"pez",em:"🐡",n:"Corydoras sterbai",sci:"Corydoras sterbai (ahora Hoplisoma sterbai)",grupoMin:6,
+    fr:[{s:"sf_sterbai",r:{temp:[24,28],ph:[6.0,7.6],gh:[1,15]}},
+        {s:"fk_sterbai",r:{temp:[22,29]}}],
+    d:[["Origen",f("Bolivia y Brasil (río Guaporé).","sf_sterbai","S")],
+       ["Tamaño máximo",f("6,5–7 cm.","sf_sterbai","S")],
+       ["Grupo",f("Al menos 6: con más de su especie están más activos y confiados.","sf_sterbai","S")],
+       ["Comida",f("Pastillas o gránulos que se hundan como base, más congelado o vivo (dafnia, artemia, larva roja).","sf_sterbai","S")],
+       ["Fondo",f("Arena de río y muy limpia: en malas condiciones pierden los bigotes.","sf_sterbai","S")],
+       ["Criadero",f("Casi todos los del comercio son de granja y más resistentes que los salvajes.","sf_sterbai","S")],
+       ["Calor",f("Es de las corydoras que mejor aguantan agua cálida, por eso se usa con discos.","fk_sterbai","P")],
+       ["Cría",f("Pone en el cristal; incuban en 3–5 días.","sf_sterbai","S")]]},
+  sagittaria:{tipo:"planta",em:"🌱",n:"Sagittaria subulata",sci:"Sagittaria subulata",
+    fr:[{s:"fg_sagi",r:{temp:[4,30],ph:[5,9]},nota:"Tolerancia"},{s:"fg_sagi",r:{temp:[18,28]},nota:"Óptimo"},
+        {s:"fkw_sagi",r:{temp:[20,27],ph:[6,8],gh:[2,15]}}],
+    d:[["Origen",f("Costas atlánticas de América (no amazónica).","fg_sagi","P")],
+       ["Uso",f("Césped bajo delante o en la zona media; se extiende por estolones.","fg_sagi","S")],
+       ["Exigencia",f("Fácil. KH 2–30. Sin CO2 obligatorio.","fg_sagi","P")]]},
+  tigre_rojo:{tipo:"planta",em:"🪷",n:"Tiger lotus rojo",sci:"Nymphaea lotus 'rojo' (N. zenkeri)",
+    fr:[{s:"fg_tigre_r",r:{temp:[15,30],ph:[5,8]},nota:"Tolerancia"},{s:"fg_tigre_r",r:{temp:[22,28]},nota:"Óptimo"},
+        {s:"tropica_guia",r:{temp:[22,30],ph:[5,8],gh:[1,20]}}],
+    d:[["Origen",f("África tropical: aguas quietas, lagos y charcas temporales.","fg_tigre_r","S")],
+       ["Tamaño",f("20–80 cm de alto y 25–60 cm de ancho.","tropica_guia","P")],
+       ["Uso",f("Planta solitaria de zona media. Si no se poda, manda hojas a la superficie y puede florecer.","fg_tigre_r","P")],
+       ["Exigencia",f("Luz media a alta; KH 2–14. El color rojo necesita buena luz y hierro.","fg_tigre_r","P")]]},
+  tigre_verde:{tipo:"planta",em:"🪷",n:"Tiger lotus verde",sci:"Nymphaea lotus 'verde'",
+    fr:[{s:"fg_tigre_v",r:{temp:[15,30],ph:[5,8]},nota:"Tolerancia"},{s:"fg_tigre_v",r:{temp:[22,28]},nota:"Óptimo"}],
+    d:[["Origen",f("África tropical, como el rojo.","fg_tigre_v","S")],
+       ["Diferencia con el rojo",f("Hojas verde claro con manchas marrones. Existen formas intermedias; mismas necesidades que el rojo.","aqs_tigre_v","P")],
+       ["Exigencia",f("Luz media a alta; KH 2–14.","fg_tigre_v","P")]]},
+  vall_nana:{tipo:"planta",em:"🌾",n:"Vallisneria nana",sci:"Vallisneria nana",
+    fr:[{s:"fg_vall",r:{temp:[15,30],ph:[6,8]},nota:"Tolerancia"},{s:"fg_vall",r:{temp:[24,29]},nota:"Óptimo"},
+        {s:"den_vall",r:{temp:[18,28],ph:[6,9]}}],
+    d:[["Origen",f("Australia (no amazónica).","den_vall","S")],
+       ["Tamaño",f("30–70 cm en acuario; fondo.","den_vall","P")],
+       ["Ojo con el pH",f("No le va el agua muy blanda y ácida: por debajo de pH 6 puede costarle.","fg_vall","P")],
+       ["Nombre",f("Lo que se vende como Vallisneria nana a menudo es V. gracilis, de hoja muy fina.","fg_vall","P")]]},
+  musgo_navidad:{tipo:"planta",em:"🎄",n:"Musgo de Navidad",sci:"Vesicularia montagnei",
+    fr:[{s:"fg_musgo",r:{temp:[15,30],ph:[5,7]}},{s:"wiki_musgo",r:{temp:[18.3,25]}},{s:"aa_musgo",r:{temp:[18.3,25],ph:[5,7.5]}}],
+    d:[["Origen",f("Sudeste asiático (no amazónico).","aa_musgo","S")],
+       ["Uso",f("Se ata a troncos o rocas. Crecimiento lento.","fg_musgo","S")],
+       ["Temperatura",f("Es la planta que peor encaja con discos: a 26–28 °C sobrevive, pero varias fuentes ponen su máximo en 25 °C.","wiki_musgo","P")],
+       ["Nombre",f("Con este nombre se venden a veces otros musgos parecidos.","fg_musgo","P")]]},
+  echi_bleherae:{tipo:"planta",em:"🌿",n:"Echinodorus 'Bleherae'",sci:"Echinodorus grisebachii 'Bleherae' (E. bleheri)",
+    fr:[{s:"qm_echi",r:{temp:[18,30],ph:[5.5,8.5]}},{s:"af_echi",r:{ph:[6.5,7.5],gh:[4,18]}}],
+    d:[["Origen",f("No está claro; quizá amazónica.","fg_echi","P")],
+       ["Uso",f("Fondo; crecimiento rápido, en roseta grande (20–50 cm o más).","fg_echi","P")],
+       ["Exigencia",f("Fácil. Prefiere agua cálida, lenta y algo ácida.","qm_echi","P")]]},
+  echi_tropica:{tipo:"planta",em:"🌿",n:"Echinodorus 'Tropica' (enano)",sci:"Echinodorus grisebachii 'Tropica' (E. parviflorus 'Tropica')",
+    fr:[{s:"den_trop",r:{temp:[22,28],ph:[5,8]}},{s:"aqs_trop",r:{temp:[18,30]}}],
+    d:[["Tamaño",f("5–10 cm: primer plano.","den_trop","P")],
+       ["Crecimiento",f("Lento; mucho más pequeña que el 'Parviflorus' normal.","aqs_trop","P")],
+       ["Duda",f("No sabemos si la prevista era esta o el 'Parviflorus' normal: están las dos como posibles.","tuyo_xl","S")]]},
+  echi_parviflorus:{tipo:"planta",em:"🌿",n:"Echinodorus 'Parviflorus'",sci:"Echinodorus grisebachii 'Parviflorus'",
+    fr:[{s:"eheim_parv",r:{temp:[20,28],gh:[2,15]}}],
+    d:[["Origen",f("Perú y Bolivia.","eheim_parv","P")],
+       ["Tamaño",f("Hasta unos 30 cm; zona media.","eheim_parv","P")],
+       ["Duda",f("No sabemos si la prevista era esta o la 'Tropica' enana: están las dos como posibles.","tuyo_xl","S")]]},
+  phyllanthus:{tipo:"planta",em:"🍃",n:"Phyllanthus fluitans",sci:"Phyllanthus fluitans",
+    fr:[{s:"fg_phyl",r:{temp:[18,30],ph:[5,8]},nota:"Tolerancia"},{s:"fg_phyl",r:{temp:[24,28]},nota:"Óptimo"},
+        {s:"bap_phyl",r:{temp:[21,26],ph:[6.5,7.5]}}],
+    d:[["Origen",f("Sudamérica (neotrópico).","fg_phyl","S")],
+       ["Uso",f("Flotante: da sombra, cosa que agradecen los discos.","fg_phyl","P")],
+       ["Rebosadero",f("Necesita agua muy quieta. Un rebosadero se lleva las flotantes al sump: habría que acotarle una zona lejos de él.","bap_phyl","P")],
+       ["Exigencia",f("KH 0–14. El rojo sale con luz fuerte y poco nitrógeno.","fg_phyl","P")]]},
+  filodendro:{tipo:"planta",em:"🪴",n:"Filodendro (riparium)",sci:"Philodendron spp.",
+    d:[["Uso",f("Planta de interior con las raíces en el agua y las hojas fuera: absorbe nitrato.","sag_filo","P")],
+       ["Toxicidad",f("Toda la planta tiene cristales de oxalato de calcio: masticada causa dolor e hinchazón. Hojas y tallos siempre fuera del agua.","qld_filo","S")],
+       ["Raíces y peces",f("Las guías de aficionados dicen que las raíces no son tóxicas para los peces; no hay fuente científica.","sag_filo","U")],
+       ["Parámetros",f("No tiene rangos de agua: no entra en el cálculo.","tuyo_xl","S")]]}
+});
+SRC.tuyo_xl={n:"Decidido o anotado por Amael",u:""};
+Object.assign(ESPECIE_DE,{"Disco":"disco","Borrachito":"bleheri","Corydoras sterbai":"sterbai"});
+/* Derivar rangos: tolerable (unión de fuentes) e ideal (intersección) */
+for(const F of Object.values(FICHAS)){
+  if(!F.fr)continue;
+  const tol={},ide={};
+  for(const x of F.fr)for(const [k,[a,b]] of Object.entries(x.r)){
+    tol[k]=tol[k]?[Math.min(tol[k][0],a),Math.max(tol[k][1],b)]:[a,b];
+    ide[k]=ide[k]?[Math.max(ide[k][0],a),Math.min(ide[k][1],b)]:[a,b];
+  }
+  F.rangos=tol;F.ideal=ide;F.rc="P";
+}
 
 /* ================== PARÁMETROS ================== */
 /* Se miden con el maletín JBL ProAquaTest Lab + termómetro.
@@ -509,10 +648,12 @@ const ESTADOS = ["Comunitario","Vacío","Cuarentena","Hospital","En construcció
 const SEED_XL = {
   version:2,
   acuario:{nombre:"Acuario XL",medidas:"230 × 55 × 60 cm",medidasNota:"Urna, sin contar los 10 cm del rebosadero",litros:600,litrosCorto:"600–630 L",litrosTxt:"Urna: 759 L brutos, unos 600–630 L de agua. El sump suma aparte.",sump:"150 cm de largo en total; alto y fondo pendientes",desde:null,estado:"En construcción",
-    biotopo:"Amazónico",previsto:{peces:"8 discos, 40 borrachitos (Hemigrammus bleheri) y 12 Corydoras sterbai",
-    plantas:"Echinodorus 'Bleherae' y 'Parviflorus', Sagittaria subulata, Phyllanthus fluitans y filodendros en riparium",
+    biotopo:"Amazónico no estricto: todo compatible en parámetros",previsto:{peces:"8 discos jóvenes, 40–50 borrachitos (Hemigrammus bleheri) y 12 Corydoras sterbai",
+    plantas:"Todas como posibles, sin alta: Sagittaria subulata, tiger lotus rojo y verde, Vallisneria nana, musgo de Navidad, Echinodorus 'Bleherae', 'Tropica' y 'Parviflorus', Phyllanthus fluitans y filodendros en riparium",
     arranque:"Ciclado sin peces con amoniaco"}},
-  vigilancia:null, peces:[], plantas:[], mediciones:[], mantenimiento:[], habitantes:[],
+  vigilancia:null, peces:["disco","bleheri","sterbai"], plantas:[],
+  posibles:["sagittaria","tigre_rojo","tigre_verde","vall_nana","musgo_navidad","echi_bleherae","echi_tropica","echi_parviflorus","phyllanthus","filodendro"],
+  previstos:{disco:"8 jóvenes",bleheri:"40–50",sterbai:"12"}, mediciones:[], mantenimiento:[], habitantes:[],
   diario:[{f:"2026-12-01",o:"Se da de alta el Acuario XL en la app, en construcción.",a:"Siguiente: fichas de sus peces y plantas."}],
   cambios:[]
 };
@@ -535,6 +676,8 @@ function migrar(d){
   if(!d.plantas) d.plantas=[...SEED.plantas];
   if(!d.cambios) d.cambios=[];
   if(!d.peces) d.peces=d.acuario.nombre==="Acuario XL"?[]:[...SEED.peces];
+  if(d.acuario.nombre==="Acuario XL"&&!d.posibles){const x=SEED_XL;d.peces=[...x.peces];d.posibles=[...x.posibles];d.previstos={...x.previstos};
+    d.acuario.biotopo=x.acuario.biotopo;d.acuario.previsto={...x.acuario.previsto};}
   if(d.acuario.nombre==="Acuario 60 L") d.acuario.nombre="Acuario S";
   if(d.acuario.nombre==="Acuario XL"&&d.acuario.medidas==="230 × 65 × 60 cm"){}
   if(d.acuario.nombre==="Acuario XL"&&!d.acuario.sump)d.acuario.sump=SEED_XL.acuario.sump;
@@ -595,9 +738,12 @@ function rangoDe(k){
   if(["temp","ph","gh","kh"].includes(k)){
     const pres=Object.keys(especiesPresentes()).filter(id=>FICHAS[id].rangos&&FICHAS[id].rangos[k]);
     if(pres.length){
-      let min=-Infinity,max=Infinity,quienMin="",quienMax="";
-      for(const id of pres){const [a,b]=FICHAS[id].rangos[k];if(a>min){min=a;quienMin=FICHAS[id].n;}if(b<max){max=b;quienMax=FICHAS[id].n;}}
-      return {min,max,orig:"ficha",vacio:min>max,quienMin,quienMax,txt:`Fichas: ${num(min,1)}–${num(max,1)}`};
+      let min=-Infinity,max=Infinity,quienMin="",quienMax="",imin=-Infinity,imax=Infinity;
+      for(const id of pres){const [a,b]=FICHAS[id].rangos[k];if(a>min){min=a;quienMin=FICHAS[id].n;}if(b<max){max=b;quienMax=FICHAS[id].n;}
+        const [ia,ib]=(FICHAS[id].ideal&&FICHAS[id].ideal[k])||[a,b];if(ia>imin)imin=ia;if(ib<imax)imax=ib;}
+      const conIdeal=imin>min||imax<max;
+      return {min,max,imin,imax,orig:"ficha",vacio:min>max,quienMin,quienMax,
+        txt:`Fichas: ${num(min,1)}–${num(max,1)}`+(conIdeal&&!(min>max)?(imin<=imax?` · ideal ${num(imin,1)}–${num(imax,1)}`:" · sin ideal común"):"")};
     }
   }
   const j=JBL_COM[k];if(!j)return null;
@@ -617,6 +763,12 @@ function quejas(k,v){
     if(v<r[0])out.push({id,lado:"bajo",lim:r[0]});else if(v>r[1])out.push({id,lado:"alto",lim:r[1]});}
   return out;
 }
+function idealQuejas(k,v){
+  const out=[];
+  for(const id of Object.keys(especiesPresentes())){const F=FICHAS[id];const r=F.ideal&&F.ideal[k];if(!r)continue;
+    if(r[0]>r[1])out.push(`${F.n} (sus fuentes no coinciden)`);else if(v<r[0])out.push(`${F.n} (ideal desde ${num(r[0],PK[k].dec)})`);else if(v>r[1])out.push(`${F.n} (ideal hasta ${num(r[1],PK[k].dec)})`);}
+  return out;
+}
 function ultimo(k,origen="Acuario"){ for(const m of ordMed()) if(m.o===origen && m[k]!=null) return m; return null; }
 function nh3Calc(nh4,ph,t){const T=273.15+(t??25);const pKa=0.09018+2729.92/T;return nh4*(1/(1+10**(pKa-ph)))*17.03/18.04;}
 const co2Calc=(kh,ph)=>3*kh*10**(7-ph);
@@ -631,6 +783,8 @@ function estadoParam(k){
     const q=quejas(k,v);
     if(q.length){st="warn";lado=q[0].lado;txt=q.map(x=>(x.lado==="bajo"?"Bajo":"Alto")+" para "+FICHAS[x.id].n).join(" · ");
       detalle=q.map(x=>`${FICHAS[x.id].n} (${x.lado==="bajo"?"mín.":"máx."} ${num(x.lim,PK[k].dec)})`).join(", ");}
+    else if(!r.vacio&&r.imin!=null&&(r.imin>r.imax||v<r.imin||v>r.imax)){st="lim";txt="Fuera del ideal";
+      detalle=idealQuejas(k,v).join(", ");}
     else if(!r.vacio&&(v===r.min||v===r.max)){st="lim";txt="En el límite";}
     if(st!=="warn"&&k==="ph"&&v>7.5){st="warn";lado="alto";txt="Pasa del límite del coral";detalle="Tu regla: si el pH pasa de 7,5, retirar 2 piezas de coral.";}
   }else{
@@ -723,6 +877,32 @@ function vInicio(){
     const obra=a.estado==="En construcción"||a.estado==="Ciclado";
     return `<button class="acq" onclick="abrirAcuario('${id}')"><span><b>${esc(a.nombre)}</b><span class="tag ${obra?"tag-obra":"tag-on"}">${obra?esc(a.estado):"Activo"}</span></span><span class="fl">›</span></button>`}).join("")+`</div>`;
 }
+function comun(ids,k){
+  let min=-Infinity,max=Infinity,imin=-Infinity,imax=Infinity,qmin="",qmax="",qimin="",qimax="";
+  for(const id of ids){const F=FICHAS[id];const r=F.rangos&&F.rangos[k];if(!r)continue;const ir=(F.ideal&&F.ideal[k])||r;
+    if(r[0]>min){min=r[0];qmin=F.n;}if(r[1]<max){max=r[1];qmax=F.n;}if(ir[0]>imin){imin=ir[0];qimin=F.n;}if(ir[1]<imax){imax=ir[1];qimax=F.n;}}
+  return min===-Infinity?null:{min,max,imin,imax,qmin,qmax,qimin,qimax};
+}
+function vCompat(){
+  const peces=(DB.peces||[]).filter(id=>FICHAS[id]),plantas=[...(DB.plantas||[]),...(DB.posibles||[])].filter(id=>FICHAS[id]&&FICHAS[id].rangos);
+  if(!peces.length)return"";
+  let h=`<h2>Compatibilidad prevista</h2><div class="card">`;
+  for(const k of ["temp","ph","gh"]){
+    const c=comun(peces,k);if(!c)continue;const p=PK[k],n=x=>num(x,p.dec);
+    const tolTxt=c.min>c.max?`<span class="c-warn">sin rango común (${esc(c.qmin)} pide mín. ${n(c.min)}; ${esc(c.qmax)} máx. ${n(c.max)})</span>`:`${n(c.min)}–${n(c.max)} ${p.u}`;
+    const rg=(a,b)=>a===b?n(a):`${n(a)}–${n(b)}`;
+    const ideTxt=c.imin>c.imax?`<span class="c-lim">no hay ideal común (${esc(c.qimin)} desde ${n(c.imin)}; ${esc(c.qimax)} hasta ${n(c.imax)})</span>`:`${rg(c.imin,c.imax)} ${p.u}`;
+    let pl="";
+    if(c.min<=c.max)for(const id of plantas){const F=FICHAS[id],r=F.rangos[k];if(!r)continue;const ir=F.ideal[k]||r;
+      const iMin=c.imin<=c.imax?c.imin:c.min,iMax=c.imin<=c.imax?c.imax:c.max;
+      if(r[0]>iMin||r[1]<iMax)pl+=`<div class="c-warn">● ${esc(F.n)}: tolera ${n(r[0])}–${n(r[1])}</div>`;
+      else if(r[0]>c.min||r[1]<c.max)pl+=`<div class="c-lim">● ${esc(F.n)}: tolera ${n(r[0])}–${n(r[1])}</div>`;
+      else if(ir[0]>ir[1])pl+=`<div class="c-lim">● ${esc(F.n)}: sus fuentes no coinciden en el ideal</div>`;
+      else if(ir[0]>c.min||ir[1]<c.max)pl+=`<div class="c-lim">● ${esc(F.n)}: ideal ${n(ir[0])}–${n(ir[1])}</div>`;}
+    h+=`<div class="row"><div class="l">${p.n}<small>Peces, tolerable: ${tolTxt}<br>Peces, ideal: ${ideTxt}${pl?`<br>Plantas que no llegan a todo ese rango:`:`<br><span class="c-ok">Todas las plantas posibles lo cubren.</span>`}${pl}</small></div></div>`;
+  }
+  return h+`</div><p class="mut" style="margin:8px 4px 0">Amarillo: la planta no cubre todo el rango tolerable de los peces o queda fuera de su propio ideal en parte de él. Naranja: no aguanta el rango ideal de los peces.</p>`;
+}
 function vObra(){
   const a=DB.acuario,pv=a.previsto||{};
   return `<button class="btn sec" style="margin:4px 0 0" onclick="abrirResumen()">🤖 Resumen para Claude</button>
@@ -736,7 +916,7 @@ function vObra(){
    ${pv.peces?`<div class="row"><div class="l">Peces previstos<small>${esc(pv.peces)}</small></div></div>`:""}
    ${pv.plantas?`<div class="row"><div class="l">Plantas previstas<small>${esc(pv.plantas)}</small></div></div>`:""}
    ${pv.arranque?`<div class="row"><div class="l">Arranque<small>${esc(pv.arranque)}</small></div></div>`:""}
-  </div>`;
+  </div>${vCompat()}`;
 }
 function render(){
   document.body.classList.toggle("home",!ACTUAL);
@@ -1005,17 +1185,17 @@ function vDiario(){
 /* ---- Fichas ---- */
 function vFichas(){
   if(FICHA_ABIERTA)return vFicha(FICHA_ABIERTA);
-  const pres=especiesPresentes();
-  const peces=(DB.peces||[]).filter(id=>FICHAS[id]),plantas=(DB.plantas||[]).filter(id=>FICHAS[id]);
-  if(!peces.length&&!plantas.length)return `<h2>Fichas</h2><div class="alert a-info"><div class="ic">📚</div><div><b>Todavía no hay fichas en este acuario</b><span>Se añadirán cuando estén comprobadas las de sus peces y plantas.</span></div></div>`;
-  let h=`<h2>Peces</h2>`;
+  const pres=especiesPresentes(),ok=id=>FICHAS[id];
+  const peces=(DB.peces||[]).filter(ok),plantas=(DB.plantas||[]).filter(ok),posibles=(DB.posibles||[]).filter(ok);
+  if(!peces.length&&!plantas.length&&!posibles.length)return `<h2>Fichas</h2><div class="alert a-info"><div class="ic">📚</div><div><b>Todavía no hay fichas en este acuario</b><span>Se añadirán cuando estén comprobadas las de sus peces y plantas.</span></div></div>`;
+  const card=(id,cnt)=>{const F=FICHAS[id];return `<div class="card sp" onclick="verFicha('${id}')"><div class="em">${F.em}</div><div class="n"><b>${F.n}</b><i>${F.sci}</i></div><div class="cnt">${cnt}</div></div>`;};
+  const prev=DB.previstos||{};
+  let h=`<h2>${Object.keys(prev).length?"Peces previstos":"Peces"}</h2>`;
   if(!peces.length)h+=`<p class="mut" style="margin:0 4px">Sin peces con ficha.</p>`;
-  for(const id of peces){const F=FICHAS[id];
-    h+=`<div class="card sp" onclick="verFicha('${id}')"><div class="em">${F.em}</div><div class="n"><b>${F.n}</b><i>${F.sci}</i></div><div class="cnt">${pres[id]?pres[id].c:0}</div></div>`;}
-  h+=`<h2>Plantas</h2>`;
-  if(!plantas.length)h+=`<p class="mut" style="margin:0 4px">Sin plantas con ficha.</p>`;
-  for(const id of plantas){const F=FICHAS[id];h+=`<div class="card sp" onclick="verFicha('${id}')"><div class="em">${F.em}</div><div class="n"><b>${F.n}</b><i>${F.sci}</i></div><div class="cnt">›</div></div>`;}
-  h+=`<p class="mut" style="margin:10px 4px">Cada dato lleva su fuente y su confianza. Los rangos de agua van como «Probable» porque cada fuente da cifras algo distintas; para peces se usan los de Seriously Fish (peces de acuario y de criadero). Peces y plantas entran en el rango común de temperatura y pH.</p>`;
+  for(const id of peces)h+=card(id,pres[id]?pres[id].c:(prev[id]?`<small style="font-size:12px">${esc(prev[id])}</small>`:0));
+  if(plantas.length||!posibles.length){h+=`<h2>Plantas</h2>`;if(!plantas.length)h+=`<p class="mut" style="margin:0 4px">Sin plantas con alta.</p>`;for(const id of plantas)h+=card(id,"›");}
+  if(posibles.length){h+=`<h2>Plantas posibles (sin alta)</h2>`;for(const id of posibles)h+=card(id,"›");}
+  h+=`<p class="mut" style="margin:10px 4px">Cada dato lleva su fuente y su confianza. Cuando hay varias fuentes, la app usa como ideal lo que comparten todas y como tolerable lo que acepta alguna.</p>`;
   return h;
 }
 function vFicha(id){
@@ -1023,7 +1203,13 @@ function vFicha(id){
   let h=`<button class="back" onclick="verFicha(null)">‹ Fichas</button>
   <div class="card sp" style="margin-bottom:14px"><div class="em">${F.em}</div><div class="n"><b style="font-size:19px">${F.n}</b><i>${F.sci}</i></div></div><div class="card">`;
   const rk=Object.keys(F.rangos||{});
-  if(rk.length){
+  if(F.fr&&rk.length){
+    h+=`<div class="fd"><div class="k">Rangos de agua ${conf("P")}</div><table class="rtab"><tr><td></td><td><b>Ideal</b></td><td><b>Tolerable</b></td></tr>`+rk.map(k=>{const p=PK[k];const [a,b]=F.rangos[k],[ia,ib]=F.ideal[k];
+      const u=ultimo(k);let mk="";if(u){const v=u[k];mk=v<a||v>b?` <span class="c-warn">(tienes ${fmtVal(u,k)})</span>`:(v<ia||v>ib)?` <span class="c-lim">(tienes ${fmtVal(u,k)})</span>`:` <span class="c-ok">✓</span>`;}
+      return `<tr><td>${p.n}${mk}</td><td>${ia>ib?"no coinciden":`${num(ia,p.dec)}–${num(ib,p.dec)}`}</td><td>${num(a,p.dec)}–${num(b,p.dec)} ${p.u}</td></tr>`}).join("")+`</table>`+
+      F.fr.map(x=>`<div class="src">${srcTxt(x.s)}${x.nota?` (${esc(x.nota)})`:""}: ${Object.entries(x.r).map(([k,[a,b]])=>`${PK[k].n} ${num(a,PK[k].dec)}–${num(b,PK[k].dec)}`).join(" · ")}</div>`).join("")+
+      `<div class="src">Ideal: donde coinciden todas las fuentes. Tolerable: lo que acepta alguna.</div>${F.tipo==="planta"?`<div class="src">Las plantas posibles no generan avisos hasta que tengan alta.</div>`:""}</div>`;
+  }else if(rk.length){
     h+=`<div class="fd"><div class="k">Rangos de agua ${conf(F.rc)}</div><table class="rtab">`+rk.map(k=>{const [a,b]=F.rangos[k];const p=PK[k];
       const u=ultimo(k);let mk="";if(u){mk=u[k]<a||u[k]>b?` <span class="c-warn">(tienes ${fmtVal(u,k)})</span>`:` <span class="c-ok">✓</span>`;}
       return `<tr><td>${p.n}${mk}</td><td>${num(a,p.dec)}–${num(b,p.dec)} ${p.u}</td></tr>`}).join("")+`</table>
@@ -1132,16 +1318,17 @@ window.abrirMant=()=>{
     DB.mantenimiento.push(r);save();cerrar();toast("Mantenimiento guardado");render();};
 };
 window.abrirMovimiento=()=>{
-  const nombres=[...new Set([...Object.keys(ESPECIE_DE),...DB.habitantes.map(h=>h.e)])];
+  const nombres=[...new Set([...Object.keys(ESPECIE_DE).filter(n=>(DB.peces||[]).includes(ESPECIE_DE[n])),...DB.habitantes.map(h=>h.e)])];
   abrir(`<h3>Alta o baja</h3>
   <div class="field"><label>Fecha</label><input type="date" id="hF" value="${hoyISO()}"></div>
   <div class="field"><label>Especie</label><select id="hE">${nombres.map(n=>`<option>${n}</option>`).join("")}</select></div>
   <div class="field"><label>Movimiento</label><select id="hM">${MOVS.map(m=>`<option>${m}</option>`).join("")}</select></div>
   <div class="field"><label>Cantidad</label><input id="hC" inputmode="numeric" value="1"></div>
+  <div class="field"><label>Etapa (en altas)</label><select id="hEt"><option value="">—</option><option>Juvenil</option><option>Joven</option><option>Adulto</option></select></div>
   <div class="field"><label>Tanda / origen / causa</label><input id="hN" placeholder="Tienda, criador, causa de la baja…"></div>
   <button class="btn" id="hS">Guardar</button>`);
   $("#hS").onclick=()=>{const c=parseInt($("#hC").value,10);if(!(c>0)){toast("Cantidad no válida");return;}
-    const r={f:$("#hF").value||hoyISO(),e:$("#hE").value,m:$("#hM").value,c};const n=$("#hN").value.trim();if(n)r.n=n;
+    const r={f:$("#hF").value||hoyISO(),e:$("#hE").value,m:$("#hM").value,c};const n=$("#hN").value.trim();if(n)r.n=n;const et=$("#hEt").value;if(et&&r.m.startsWith("Alta"))r.etapa=et;
     DB.habitantes.push(r);save();cerrar();toast("Guardado");render();};
 };
 $("#estadoBtn").onclick=()=>{
