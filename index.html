@@ -51,6 +51,8 @@ h2:first-child{margin-top:4px}
 .a-warn{background:rgba(246,183,60,.11);border-color:rgba(246,183,60,.45)}
 .a-info{background:rgba(79,209,197,.09);border-color:rgba(79,209,197,.35)}
 .a-ok{background:rgba(62,207,142,.1);border-color:rgba(62,207,142,.4)}
+.a-prox{background:rgba(180,140,255,.13);border-color:rgba(180,140,255,.5)}
+.btn.mini{display:inline-block;width:auto;padding:6px 12px;font-size:13px;margin:8px 8px 0 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .param{position:relative;padding:12px;border-radius:16px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);overflow:hidden}
 .param .top{display:flex;justify-content:space-between;align-items:center}
@@ -278,7 +280,7 @@ const FICHAS = {
        ["Luz",f("Baja a alta.","fg_cryp","S")],
        ["Crecimiento",f("Medio.","fg_cryp","S")],
        ["Temperatura que tolera",f("15–30 °C (óptima 22–26 °C).","fg_cryp","S")]]},
-  anubias:{tipo:"planta",em:"🍃",n:"Anubias",sci:"Anubias barteri var. nana",
+  anubias:{tipo:"planta",em:"🍃",n:"Anubias sp. (sin confirmar)",sci:"Anubias sp. (¿barteri var. nana?)",nota:"Sin confirmar: tiene las hojas largas, y la nana las tiene pequeñas y redondeadas.",
     rangos:{temp:[22,26],ph:[5,8]},rs:"fg_anub",rc:"P",
     d:[["Origen",f("África.","aq_anub","S")],
        ["Luz",f("Baja a alta.","fg_anub","S")],
@@ -683,6 +685,30 @@ function migrar(d){
   if(d.acuario.nombre==="Acuario XL"&&!d.posibles){const x=SEED_XL;d.peces=[...x.peces];d.posibles=[...x.posibles];d.previstos={...x.previstos};
     d.acuario.biotopo=x.acuario.biotopo;d.acuario.previsto={...x.acuario.previsto};}
   if(d.acuario.nombre==="Acuario 60 L") d.acuario.nombre="Acuario S";
+  d.mig=d.mig||{};
+  if(d.acuario.nombre==="Acuario S"&&!d.mig.asesor0112){
+    d.mig.asesor0112=true;
+    d.rangosAcuario={temp:{min:23,max:25},ph:{min:6.5,max:7.5},kh:{min:3,max:6,imin:4,imax:5},gh:{min:3,max:8}};
+    d.asumidos=["guppy"];
+    d.plantas=(d.plantas||[]).filter(x=>x!=="poto");
+    d.plantasBaja=[{id:"poto",f:"2026-11-30",n:"El tallo se pudría en la línea del agua. Se salvó 1 esqueje en un vaso aparte, fuera del acuario."}];
+    d.diario.push({f:"2026-11-30",o:"Retirado el poto: el tallo se pudría en la línea del agua.",a:"Se salva 1 esqueje en un vaso aparte, fuera del acuario."});
+    d.diario.push({f:"2026-12-01",o:"Algas en la planta del tronco desde hace aproximadamente un mes: es alga cuerno de ciervo (pelos grises y ramificados), no barba negra. Se relaciona con plantas estresadas y con exceso de hierro al abonar.",a:"El abono empezará a media dosis y se medirá el Fe cada semana."});
+    d.acuario.equipo="Solo el filtro Fluval AquaClear 30, con el caudal al máximo desde el 30/11. Coral en el filtro. Calentador a 24 °C. Luz de 16:00 a 23:00 con temporizador.";
+    d.acuario.rutina="Cambio semanal de unos 14,5 L con AquaMaker (0,2 ml por litro). Se mide siempre antes del cambio y hacia las 18:00–19:00, porque el pH cambia a lo largo del día.";
+    d.acuario.comida="Escamas o gránulos a las 20:00 y media pastilla de fondo a las 23:30 para las corydoras.";
+    d.pendientes=[
+      {f:"2026-12-06",t:"Decidir si se añade coral (probablemente no: el pH ya está en 7,5)"},
+      {f:"2026-12-07",t:"Empezar el abono líquido Tropica Premium Nutrition: 3 ml por semana (media dosis), tras el cambio de agua"},
+      {f:"2026-12-28",t:"Cápsulas Tropica: 1 en cryptocoryne, 1 en vallisneria y 1 en bacopa, bien enterradas"},
+      {f:"",t:"Repetir la comparación de nitrato con los dos kits sobre la misma muestra"},
+      {f:"",t:"Calibrar el medidor de pH (soluciones 7 y 4) y compararlo con el JBL de 6,0–7,6"}];
+    const C=(que,de,a,porque,fuente)=>d.cambios.push({f:"2026-12-01",que,de,a,porque,fuente});
+    C("Rango del acuario S","Rango común de las fichas","Temperatura 23–25 °C · pH 6,5–7,5 · GH 3–8","Acordado en la conversación de asesoramiento: zona común de neón, cardenal y corydora; calentador a 24 °C. Las fichas siguen avisando por especie.","Conversación de asesoramiento");
+    C("KH","Mínimo 4 °d (JBL hasta 16)","3–6 °d, objetivo 4–5","Por debajo de 3 hay poco margen contra una caída de pH; por encima de 6 no hace falta para estos peces. Decidido por Amael.","Conversación de asesoramiento");
+    C("Guppy","Cuenta para el rango","Fuera de rango asumido","Acuario de agua blanda desde el 29/10; el 3/11 Amael decidió quedarse la guppy sabiendo que vive fuera de su rango. Conserva su propio aviso.","Decidido por Amael");
+    C("Nitratos del kit anterior","Posible lectura alta","Marcados con ? y fuera de avisos y gráficas","La conversión ×4,43 (nitrógeno a nitrato) no está confirmada: pendiente de foto de la tarjeta NT Labs.","Mediciones del 01/12");
+  }
   if(d.acuario.nombre==="Acuario XL"&&d.acuario.medidas==="230 × 65 × 60 cm"){}
   if(d.acuario.nombre==="Acuario XL"&&!d.acuario.sump)d.acuario.sump=SEED_XL.acuario.sump;
   if(d.acuario.nombre==="Acuario XL"&&!d.acuario.litrosCorto){const x=SEED_XL.acuario;for(const k of ["medidas","medidasNota","litros","litrosCorto","litrosTxt"])d.acuario[k]=x[k];}
@@ -717,7 +743,8 @@ function fusionar(docs,subir){
   let cambio=false;
   for(const id of STORE.orden){
     const r=docs[id],l=STORE.acuarios[id];
-    if(r&&r.datos&&(!l._ts||r.ts>l._ts)){try{STORE.acuarios[id]=migrar(JSON.parse(r.datos));cambio=true;}catch(e){}}
+    if(r&&r.datos&&(!l._ts||r.ts>l._ts)){try{STORE.acuarios[id]=migrar(JSON.parse(r.datos));cambio=true;
+}catch(e){}}
     else if(subir&&(!r||(l._ts&&l._ts>r.ts))){if(!l._ts)l._ts=Date.now();window.NUBE.guardar(id,l).catch(()=>{});}
   }
   if(ACTUAL)DB=STORE.acuarios[ACTUAL];
@@ -767,7 +794,7 @@ let toastT;function toast(t,ms){const e=$("#toast");e.textContent=t;e.classList.
 const ordMed=()=>[...DB.mediciones].sort((a,b)=>(b.f+b.h).localeCompare(a.f+a.h));
 function addDias(iso,n){const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 /* Valor tal como se muestra: "<0,05", ">6", "15" */
-function fmtVal(m,k){const p=PK[k];if(!m||m[k]==null)return"—";if(m[k+"_lt"]!=null)return"<"+num(m[k+"_lt"],p?.dec);if(m[k+"_gt"])return">"+num(m[k],p?.dec);return num(m[k],p?.dec);}
+function fmtVal(m,k){const p=PK[k];if(!m||m[k]==null)return"—";if(m[k+"_lt"]!=null)return"<"+num(m[k+"_lt"],p?.dec);if(m[k+"_gt"])return">"+num(m[k],p?.dec);return num(m[k],p?.dec)+(m[k+"_dudoso"]?" ?":"");}
 /* Escala: "<0,05" → {v:0,lt:0.05,t:"<0,05"} */
 function itemEsc(x){if(typeof x==="number")return {v:x,t:num(x,3)};const n=parseFloat(x.slice(1).replace(",","."));return x[0]==="<"?{v:0,lt:n,t:x}:{v:n,gt:true,t:x};}
 
@@ -785,8 +812,12 @@ function especiesPresentes(){
 }
 /* Rango que se aplica a cada parámetro, con su origen */
 function rangoDe(k){
+  const ra=DB.rangosAcuario&&DB.rangosAcuario[k];
+  if(ra){const p=PK[k],n=x=>num(x,p.dec);
+    return {min:ra.min,max:ra.max,imin:ra.imin??ra.min,imax:ra.imax??ra.max,orig:"acuario",origMin:"rango del acuario",origMax:"rango del acuario",
+      txt:`Tu rango: ${n(ra.min)}–${n(ra.max)}`+(ra.imin!=null?` · objetivo ${n(ra.imin)}–${n(ra.imax)}`:"")};}
   if(["temp","ph","gh","kh"].includes(k)){
-    const pres=Object.keys(especiesPresentes()).filter(id=>FICHAS[id].rangos&&FICHAS[id].rangos[k]);
+    const pres=Object.keys(especiesPresentes()).filter(id=>!(DB.asumidos||[]).includes(id)&&FICHAS[id].rangos&&FICHAS[id].rangos[k]);
     if(pres.length){
       let min=-Infinity,max=Infinity,quienMin="",quienMax="",imin=-Infinity,imax=Infinity;
       for(const id of pres){const [a,b]=FICHAS[id].rangos[k];if(a>min){min=a;quienMin=FICHAS[id].n;}if(b<max){max=b;quienMax=FICHAS[id].n;}
@@ -807,9 +838,9 @@ function rangoDe(k){
   if(r.max===0) r.txt="Tu límite: 0";
   return r;
 }
-function quejas(k,v){
+function quejas(k,v,conAsumidos){
   const out=[];
-  for(const id of Object.keys(especiesPresentes())){const r=FICHAS[id].rangos&&FICHAS[id].rangos[k];if(!r)continue;
+  for(const id of Object.keys(especiesPresentes())){if(!conAsumidos&&(DB.asumidos||[]).includes(id))continue;const r=FICHAS[id].rangos&&FICHAS[id].rangos[k];if(!r)continue;
     if(v<r[0])out.push({id,lado:"bajo",lim:r[0]});else if(v>r[1])out.push({id,lado:"alto",lim:r[1]});}
   return out;
 }
@@ -819,7 +850,7 @@ function idealQuejas(k,v){
     if(r[0]>r[1])out.push(`${F.n} (sus fuentes no coinciden)`);else if(v<r[0])out.push(`${F.n} (ideal desde ${num(r[0],PK[k].dec)})`);else if(v>r[1])out.push(`${F.n} (ideal hasta ${num(r[1],PK[k].dec)})`);}
   return out;
 }
-function ultimo(k,origen="Acuario"){ for(const m of ordMed()) if(m.o===origen && m[k]!=null) return m; return null; }
+function ultimo(k,origen="Acuario"){ for(const m of ordMed()) if(m.o===origen && m[k]!=null && !m[k+"_dudoso"]) return m; return null; }
 function nh3Calc(nh4,ph,t){const T=273.15+(t??25);const pKa=0.09018+2729.92/T;return nh4*(1/(1+10**(pKa-ph)))*17.03/18.04;}
 const co2Calc=(kh,ph)=>3*kh*10**(7-ph);
 /* Estado de un parámetro: ok · lim (en el límite) · warn (fuera de rango) · bad (actuar hoy) · off · info */
@@ -829,7 +860,14 @@ function estadoParam(k){
   const v=m[k];
   if(!r)return {st:"info",txt:"Solo informativo",v,m,r};
   let st="ok",txt="Correcto",lado=null,detalle="";
-  if(r.orig==="ficha"){
+  if(r.orig==="acuario"){
+    const n=x=>num(x,PK[k].dec),q=quejas(k,v);
+    if(v<r.min||v>r.max){st="warn";lado=v<r.min?"bajo":"alto";txt=lado==="bajo"?"Bajo":"Alto";
+      detalle=`Tu rango: ${n(r.min)}–${n(r.max)} ${PK[k].u}`+(k==="ph"&&v>7.5?". Tu regla: si el pH pasa de 7,5, retirar 2 piezas de coral.":"");}
+    else if(q.length){st="warn";lado=q[0].lado;txt=q.map(x=>(x.lado==="bajo"?"Bajo":"Alto")+" para "+FICHAS[x.id].n).join(" · ");
+      detalle=q.map(x=>`${FICHAS[x.id].n} (${x.lado==="bajo"?"mín.":"máx."} ${n(x.lim)})`).join(", ");}
+    else if(v<r.imin||v>r.imax){st="lim";txt="Fuera del objetivo";detalle=`Objetivo: ${n(r.imin)}–${n(r.imax)} ${PK[k].u}`;}
+  }else if(r.orig==="ficha"){
     const q=quejas(k,v);
     if(q.length){st="warn";lado=q[0].lado;txt=q.map(x=>(x.lado==="bajo"?"Bajo":"Alto")+" para "+FICHAS[x.id].n).join(" · ");
       detalle=q.map(x=>`${FICHAS[x.id].n} (${x.lado==="bajo"?"mín.":"máx."} ${num(x.lim,PK[k].dec)})`).join(", ");}
@@ -860,11 +898,19 @@ function avisos(){
     if(e.st==="warn"||e.st==="bad"){
       const lado=e.lado||(URGENTE[p.k]&&p.k==="o2"?"bajo":"alto");
       A.push({c:e.st,ic:e.st==="bad"?"🚨":"⚠️",t:`${p.n} ${fmtVal(e.m,p.k)}${p.u?" "+p.u:""} — ${e.txt}`,
-        d:(e.r.orig==="ficha"&&e.detalle&&!e.detalle.startsWith("Tu regla")?"Fuera del rango de: ":"")+(e.detalle||""),
-        acc:textoAcciones(p.k,lado),org:e.r.orig==="ficha"?"ficha":(lado==="bajo"?e.r.origMin:e.r.origMax)||e.r.orig});
+        d:((e.r.orig==="ficha"||(e.r.orig==="acuario"&&!e.detalle.startsWith("Tu rango")))&&e.detalle&&!e.detalle.startsWith("Tu regla")?"Fuera del rango de: ":"")+(e.detalle||""),
+        acc:textoAcciones(p.k,lado),org:e.r.orig==="ficha"?"ficha":(e.r.orig==="acuario"&&!e.detalle.startsWith("Tu rango"))?"ficha":(lado==="bajo"?e.r.origMin:e.r.origMax)||e.r.orig});
     }
   }
   for(const k of ["temp","ph","gh"]){const r=rangoDe(k);if(r&&r.vacio)A.push({c:"warn",ic:"⛔",t:`${PK[k].n}: no hay rango común`,d:`${r.quienMin} pide como mínimo ${num(r.min)} y ${r.quienMax} como máximo ${num(r.max)}.`});}
+  for(const id of (DB.asumidos||[])){const F=FICHAS[id];if(!F||!especiesPresentes()[id]||!F.rangos)continue;
+    for(const k of ["temp","ph","gh"]){const r=F.rangos[k],m=ultimo(k);if(!r||!m)continue;const v=m[k];
+      if(v<r[0]||v>r[1])A.push({c:"info",ic:F.em,t:`${F.n}: ${PK[k].n} ${fmtVal(m,k)} ${v<r[0]?"por debajo de su mínimo":"por encima de su máximo"} (${num(v<r[0]?r[0]:r[1],PK[k].dec)})`,
+        d:"Fuera de rango asumido: se vigila, pero no marca los rangos del acuario.",org:"ficha"});}}
+  for(const x of (DB.pendientes||[])){if(x.hecho||!x.f)continue;const n=dias(x.f);const i=DB.pendientes.indexOf(x);
+    const btn=`<button class="btn sec mini" onclick="pendienteHecho(${i})">✓ Hecho</button>`;
+    if(n>=0)A.push({c:"warn",ic:"📌",t:n===0?"Hoy toca: "+x.t:`Pendiente desde el ${fFecha(x.f)}: ${x.t}`,d:"",btn});
+    else if(n>=-2)A.push({c:"prox",ic:"📅",t:`Se acerca (${n===-1?"mañana":"el "+fFecha(x.f)}): ${x.t}`,d:"",btn});}
   const pres=especiesPresentes();
   for(const [id,x] of Object.entries(pres)){const g=FICHAS[id].grupoMin;if(g&&x.c!=null&&x.c<g)A.push({c:"warn",ic:"👥",t:`${FICHAS[id].n}: ${x.c} de ${g}`,d:`La ficha recomienda un grupo de al menos ${g}.`,org:"ficha"});}
   const ca=ultimaTarea("Cambio de agua");
@@ -885,7 +931,8 @@ function avisos(){
   if(al&&dias(al.f)>7)A.push({c:"warn",ic:"🧪",t:"Toca abono líquido",d:`Último ${hace(al.f)}. Semanal, tras el cambio.`});
   const cp=ultimaTarea("Abono cápsulas");
   if(cp&&dias(cp.f)>60)A.push({c:"warn",ic:"💊",t:"Renovar cápsulas",d:`Últimas ${hace(cp.f)}. Duran 1–2 meses.`});
-  return A.sort((a,b)=>({bad:0,warn:1,info:2}[a.c]-{bad:0,warn:1,info:2}[b.c]));
+  const ORD={bad:0,warn:1,prox:2,info:3};
+  return A.sort((a,b)=>ORD[a.c]-ORD[b.c]);
 }
 
 /* ================== TEMPORIZADORES ================== */
@@ -990,7 +1037,7 @@ function render(){
   window.scrollTo(0,0);
 }
 function spark(k){
-  const pts=ordMed().filter(m=>m.o==="Acuario"&&m[k]!=null).slice(0,8).reverse();
+  const pts=ordMed().filter(m=>m.o==="Acuario"&&m[k]!=null&&!m[k+"_dudoso"]).slice(0,8).reverse();
   if(pts.length<2)return"";
   const p=PK[k],[a,b]=p.sc,W=140,H=28;
   const xy=pts.map((m,i)=>[i*(W/(pts.length-1)),H-3-((Math.min(Math.max(m[k],a),b)-a)/(b-a))*(H-6)]);
@@ -1047,17 +1094,18 @@ function htmlAviso(x){
     h+=`<details class="acc"><summary>Qué hacer</summary><ol>${x.acc.nat.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`+
        (x.acc.prod?`<div class="prod">Último recurso (productos JBL): ${esc(x.acc.prod)}</div>`:"")+`</details>`;
   }
+  if(x.btn)h+=x.btn;
   return h+`</div></div>`;
 }
 function vPanel(){
   const A=avisos();
-  const al=A.filter(x=>x.c!=="info"),info=A.filter(x=>x.c==="info");
+  const al=A.filter(x=>x.c!=="info"&&x.c!=="prox"),info=A.filter(x=>x.c==="info"||x.c==="prox");
   let h=`<button class="btn sec" style="margin:4px 0 0" onclick="abrirResumen()">🤖 Resumen para Claude</button><h2>Avisos</h2>`;
   h+=al.length?al.map(htmlAviso).join(""):`<div class="alert a-ok"><div class="ic">✅</div><div><b>Todo en orden</b><span>Ningún parámetro fuera de rango.</span></div></div>`;
   h+=info.map(htmlAviso).join("");
   h+=`<div class="alert a-info"><div class="ic">🪨</div><div><b>Coral en el filtro: ${piezasCoral()} piezas</b><span>Si el pH pasa de 7,5, retirar 2.</span></div></div>`;
   h+=`<h2>Agua del acuario · última medición</h2><div class="grid">${P.map(tarjeta).join("")}${tarjetaCO2()}</div>`;
-  h+=`<p class="mut" style="margin:10px 4px 0">Temperatura, pH y GH: rango común de tus peces y plantas (fichas). KH y el resto: tus límites donde los hay y, si no, los de acuario comunitario de JBL. Rojo = actuar hoy; naranja = fuera de rango; amarillo = en el límite. Puntos grises de las gráficas = kit anterior.</p>`;
+  h+=`<p class="mut" style="margin:10px 4px 0">${DB.rangosAcuario?"Temperatura, pH, KH y GH: tu rango para este acuario; las fichas siguen avisando por especie.":"Temperatura, pH y GH: rango común de tus peces y plantas (fichas)."} El resto: tus límites donde los hay y, si no, los de acuario comunitario de JBL. Rojo = actuar hoy; naranja = fuera de rango; amarillo = en el límite o fuera de tu objetivo; morado = tarea que se acerca. Puntos grises de las gráficas = kit anterior.</p>`;
   const pob=poblacion();
   h+=`<h2>Población</h2><div class="card">`+Object.entries(pob).filter(([,c])=>c>0).map(([n,c])=>{
      const id=ESPECIE_DE[n];return `<div class="row"><div class="l">${esc(n)}<small>${id?FICHAS[id].sci:""}</small></div><div class="r">${c}</div></div>`}).join("")+
@@ -1253,16 +1301,20 @@ function vFichas(){
   const prev=DB.previstos||{};
   let h=`<h2>${Object.keys(prev).length?"Peces previstos":"Peces"}</h2>`;
   if(!peces.length)h+=`<p class="mut" style="margin:0 4px">Sin peces con ficha.</p>`;
-  for(const id of peces)h+=card(id,pres[id]?pres[id].c:(prev[id]?`<small style="font-size:12px">${esc(prev[id])}</small>`:0));
+  for(const id of peces)h+=card(id,(pres[id]?pres[id].c:(prev[id]?`<small style="font-size:12px">${esc(prev[id])}</small>`:0))+((DB.asumidos||[]).includes(id)?`<small style="display:block;font-size:11px;color:var(--mut)">asumido</small>`:""));
   if(plantas.length||!posibles.length){h+=`<h2>Plantas</h2>`;if(!plantas.length)h+=`<p class="mut" style="margin:0 4px">Sin plantas con alta.</p>`;for(const id of plantas)h+=card(id,"›");}
   if(posibles.length){h+=`<h2>Plantas posibles (sin alta)</h2>`;for(const id of posibles)h+=card(id,"›");}
+  const bajas=(DB.plantasBaja||[]).filter(x=>FICHAS[x.id]);
+  if(bajas.length){h+=`<h2>Plantas dadas de baja</h2>`;for(const x of bajas)h+=card(x.id,`<small style="font-size:12px">${fFecha(x.f)}</small>`)+`<p class="mut" style="margin:-4px 6px 10px">${esc(x.n||"")}</p>`;}
   h+=`<p class="mut" style="margin:10px 4px">Cada dato lleva su fuente y su confianza. Cuando hay varias fuentes, la app usa como ideal lo que comparten todas y como tolerable lo que acepta alguna.</p>`;
   return h;
 }
 function vFicha(id){
   const F=FICHAS[id];
   let h=`<button class="back" onclick="verFicha(null)">‹ Fichas</button>
-  <div class="card sp" style="margin-bottom:14px"><div class="em">${F.em}</div><div class="n"><b style="font-size:19px">${F.n}</b><i>${F.sci}</i></div></div><div class="card">`;
+  <div class="card sp" style="margin-bottom:14px"><div class="em">${F.em}</div><div class="n"><b style="font-size:19px">${F.n}</b><i>${F.sci}</i></div></div>`+
+  (F.nota?`<div class="alert a-warn"><div class="ic">❓</div><div><span>${esc(F.nota)}</span></div></div>`:"")+
+  ((DB.asumidos||[]).includes(id)?`<div class="alert a-info"><div class="ic">ℹ️</div><div><b>Fuera de rango asumido</b><span>No cuenta para el rango del acuario; conserva su propio aviso.</span></div></div>`:"")+`<div class="card">`;
   const rk=Object.keys(F.rangos||{});
   if(F.fr&&rk.length){
     h+=`<div class="fd"><div class="k">Rangos de agua ${conf("P")}</div><table class="rtab"><tr><td></td><td><b>Ideal</b></td><td><b>Tolerable</b></td></tr>`+rk.map(k=>{const p=PK[k];const [a,b]=F.rangos[k],[ia,ib]=F.ideal[k];
@@ -1281,6 +1333,9 @@ function vFicha(id){
   return h+`</div>`;
 }
 window.verFicha=id=>{FICHA_ABIERTA=id;render();};
+function ordPend(){return [...(DB.pendientes||[])].sort((a,b)=>(!!a.hecho-!!b.hecho)||((a.f||"9999")).localeCompare(b.f||"9999"));}
+window.borrarPendiente=i=>{if(!confirm("¿Borrar este pendiente?"))return;DB.pendientes.splice(i,1);save();cerrar();toast("Borrado");render();};
+window.pendienteHecho=i=>{const x=DB.pendientes[i];if(!x)return;x.hecho=hoyISO();DB.diario.push({f:hoyISO(),o:"Hecho: "+x.t});save();toast("Marcado como hecho");render();};
 
 /* ================== RESUMEN PARA CLAUDE ================== */
 function textoResumen(){
@@ -1293,6 +1348,13 @@ function textoResumen(){
   const pob=poblacion();
   L.push("HABITANTES: "+Object.entries(pob).filter(([,c])=>c>0).map(([n,c])=>`${n} ${c}${ESPECIE_DE[n]?" ("+FICHAS[ESPECIE_DE[n]].sci+")":""}`).join("; "));
   L.push("PLANTAS: "+(DB.plantas||[]).map(id=>FICHAS[id]?FICHAS[id].n+" ("+FICHAS[id].sci+")":id).join("; "));
+  if((DB.plantasBaja||[]).length)L.push("PLANTAS DADAS DE BAJA: "+DB.plantasBaja.map(x=>`${FICHAS[x.id]?FICHAS[x.id].n:x.id} (${fFecha(x.f)}${x.n?": "+x.n:""})`).join("; "));
+  if((DB.asumidos||[]).length)L.push("FUERA DE RANGO ASUMIDO (no cuentan para el rango del acuario): "+DB.asumidos.map(id=>FICHAS[id]?FICHAS[id].n:id).join(", "));
+  if(a.equipo)L.push("EQUIPO: "+a.equipo);
+  if(a.rutina)L.push("RUTINA: "+a.rutina);
+  if(a.comida)L.push("COMIDA: "+a.comida);
+  const pend=ordPend().filter(x=>!x.hecho);
+  if(pend.length){L.push("PENDIENTES:");for(const x of pend)L.push(`- ${x.f?fFecha(x.f)+": ":""}${x.t}`);}
   L.push("");
   L.push("RANGOS QUE APLICA LA APP:");
   for(const p of P){const r=rangoDe(p.k);if(!r)continue;L.push(`- ${p.n}: ${r.vacio?"sin rango común":r.txt}${r.orig==="ficha"&&!r.vacio?` (límites: ${r.quienMin} / ${r.quienMax})`:""}`);}
@@ -1307,9 +1369,9 @@ function textoResumen(){
   L.push("EVOLUCIÓN (últimos valores, del más antiguo al más reciente):");
   for(const k of ["ph","kh","gh","no3","nh4","no2","po4"]){
     const pts=ordMed().filter(m=>m.o==="Acuario"&&m[k]!=null).slice(0,6).reverse();
-    if(pts.length)L.push(`- ${PK[k].n}: `+pts.map(m=>`${fmtVal(m,k)}${m.kit==="Anterior"?"*":""}${m[k+"_dudoso"]?"(?)":""} (${fFecha(m.f)})`).join(" → "));
+    if(pts.length)L.push(`- ${PK[k].n}: `+pts.map(m=>`${fmtVal(m,k)}${m.kit==="Anterior"?"*":""} (${fFecha(m.f)})`).join(" → "));
   }
-  L.push("  * = kit anterior (NT Labs). (?) = posible lectura alta.");
+  L.push("  * = kit anterior (NT Labs). ? = nitrato del kit anterior con conversión sin confirmar: no cuenta para avisos ni gráficas.");
   L.push("");
   const gr=["ph","kh","gh","no3"].map(k=>{const m=ultimo(k,"Grifo");return m?`${PK[k].n} ${fmtVal(m,k)} (${fFecha(m.f)})`:null}).filter(Boolean);
   if(gr.length){L.push("AGUA DEL GRIFO: "+gr.join("; "));L.push("");}
@@ -1403,6 +1465,17 @@ $("#cfgBtn").onclick=()=>{
   <div class="field"><label>Control diario hasta (vacío = sin vigilancia)</label><input type="date" id="cVig" value="${DB.vigilancia?.hasta||""}"></div>
   <div class="field"><label>Motivo</label><input id="cVigM" value="${esc(DB.vigilancia?.motivo||"")}"></div>
   <button class="btn sec" id="cVigS">Guardar vigilancia</button>
+  <h2>Equipo, rutina y comida</h2>
+  <div class="field"><label>Equipo</label><textarea id="cEq" rows="3">${esc(DB.acuario.equipo||"")}</textarea></div>
+  <div class="field"><label>Rutina</label><textarea id="cRu" rows="3">${esc(DB.acuario.rutina||"")}</textarea></div>
+  <div class="field"><label>Comida</label><textarea id="cCo" rows="2">${esc(DB.acuario.comida||"")}</textarea></div>
+  <button class="btn sec" id="cEqS">Guardar equipo, rutina y comida</button>
+  <h2>Pendientes</h2>
+  <p class="mut">Con fecha: aviso morado 2 días antes y aviso naranja el día que toca.</p>
+  <div class="card">${ordPend().map(x=>[x,DB.pendientes.indexOf(x)]).map(([x,i])=>`<div class="row"><div class="l">${x.f?fFecha(x.f):"Sin fecha"}${x.hecho?" · hecho el "+fFecha(x.hecho):""}<small>${esc(x.t)}</small></div><div class="r">${x.hecho?"✓":`<button class="btn sec mini" onclick="pendienteHecho(${i});cerrar()">✓</button>`}<button class="btn sec mini" onclick="borrarPendiente(${i})">✕</button></div></div>`).join("")||`<p class="mut">Ninguno.</p>`}</div>
+  <div class="field"><label>Nuevo pendiente</label><input id="cPt" placeholder="Qué hay que hacer"></div>
+  <div class="field"><label>Fecha (opcional)</label><input type="date" id="cPf"></div>
+  <button class="btn sec" id="cPS">＋ Añadir pendiente</button>
   <h2>Registro de cambios de reglas</h2>
   <div class="card">${cambios.map(c=>`<div class="row"><div class="l">${fFecha(c.f)} · ${esc(c.que)}<small>${esc(c.de)} → ${esc(c.a)}<br>${esc(c.porque)} · Fuente: ${esc(c.fuente)}</small></div></div>`).join("")}</div>
   <h2>Datos de este acuario</h2>
@@ -1411,6 +1484,8 @@ $("#cfgBtn").onclick=()=>{
   <label class="btn sec" style="text-align:center">⬆︎ Importar copia<input type="file" id="cImp" accept="application/json" hidden></label>
   <button class="btn sec" id="cRes">Volver a los datos iniciales</button>
   <p class="mut" style="margin-top:14px">Mediciones: ${DB.mediciones.length} · Diario: ${DB.diario.length} · Mantenimiento: ${DB.mantenimiento.length}</p>`);
+  $("#cEqS").onclick=()=>{DB.acuario.equipo=$("#cEq").value.trim();DB.acuario.rutina=$("#cRu").value.trim();DB.acuario.comida=$("#cCo").value.trim();save();cerrar();toast("Guardado");render();};
+  $("#cPS").onclick=()=>{const t=$("#cPt").value.trim();if(!t){toast("Escribe qué hay que hacer");return;}(DB.pendientes=DB.pendientes||[]).push({f:$("#cPf").value||"",t});save();cerrar();toast("Pendiente añadido");render();};
   $("#cVigS").onclick=()=>{const h=$("#cVig").value;DB.vigilancia=h?{hasta:h,motivo:$("#cVigM").value.trim()}:null;save();cerrar();toast("Vigilancia guardada");render();};
   $("#cExp").onclick=()=>{const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`acuario_${ACTUAL}_copia_${hoyISO()}.json`;document.body.appendChild(a);a.click();a.remove();toast("Copia descargada");};
   $("#cImp").onchange=ev=>{const fl=ev.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.mediciones||!d.acuario)throw 0;DB=STORE.acuarios[ACTUAL]=migrar(d);save();cerrar();toast("Copia cargada");render();}catch(e){toast("Ese archivo no es una copia válida");}};rd.readAsText(fl);};
