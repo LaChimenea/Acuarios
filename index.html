@@ -662,6 +662,10 @@ const SEEDS={S:SEED,XL:SEED_XL};
 /* ================== ALMACÉN ================== */
 const KEY_OLD="acuarios_prueba_v2", KEY="acuarios_v3";
 let DB, STORE, ACTUAL=null;
+/* Nube (Firebase): solo en la web publicada. En la vista de prueba, datos solo en este dispositivo. */
+window.MODO_NUBE=location.hostname.endsWith("github.io");
+let USUARIO=null, NUBE_ESTADO=window.MODO_NUBE?"conectando":"local", NUBE_ERROR="";
+const PEND={};
 function migrar(d){
   for(const m of d.mediciones){
     if(!m.kit) m.kit="Anterior";
@@ -697,7 +701,53 @@ function load(){
     }
   }catch(e){STORE=nuevoStore();}
 }
-function save(){ try{localStorage.setItem(KEY,JSON.stringify(STORE));}catch(e){toast("No se ha podido guardar en este móvil");} }
+function save(){
+  if(ACTUAL&&DB)DB._ts=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(STORE));}catch(e){toast("No se ha podido guardar en este móvil");}
+  if(ACTUAL&&USUARIO&&USUARIO.uid&&window.NUBE)subirNube(ACTUAL);
+}
+function subirNube(id){
+  NUBE_ESTADO="pendiente";pintaNube();clearTimeout(PEND[id]);
+  PEND[id]=setTimeout(()=>{window.NUBE.guardar(id,STORE.acuarios[id])
+    .then(()=>{NUBE_ESTADO="ok";pintaNube();})
+    .catch(e=>{NUBE_ESTADO="error";NUBE_ERROR=e.code||String(e);pintaNube();toast("No se ha podido guardar en la nube: "+textoErrorNube(),3500);});},700);
+}
+/* Junta lo de la nube con lo de este móvil: gana lo más reciente */
+function fusionar(docs,subir){
+  let cambio=false;
+  for(const id of STORE.orden){
+    const r=docs[id],l=STORE.acuarios[id];
+    if(r&&r.datos&&(!l._ts||r.ts>l._ts)){try{STORE.acuarios[id]=migrar(JSON.parse(r.datos));cambio=true;}catch(e){}}
+    else if(subir&&(!r||(l._ts&&l._ts>r.ts))){if(!l._ts)l._ts=Date.now();window.NUBE.guardar(id,l).catch(()=>{});}
+  }
+  if(ACTUAL)DB=STORE.acuarios[ACTUAL];
+  try{localStorage.setItem(KEY,JSON.stringify(STORE));}catch(e){}
+  return cambio;
+}
+function textoErrorNube(c){
+  c=c||NUBE_ERROR;
+  return {"auth/popup-closed-by-user":"has cerrado la ventana de Google antes de terminar",
+    "auth/unauthorized-domain":"falta autorizar lachimenea.github.io en Firebase",
+    "permission-denied":"esta cuenta no tiene permiso para los datos",
+    "auth/network-request-failed":"no hay conexión",
+    "carga":"no se ha podido cargar Firebase (¿sin conexión?)",
+    "unavailable":"no hay conexión"}[c]||c;
+}
+window.alEntrar=(u,docs)=>{USUARIO=u;NUBE_ESTADO="ok";NUBE_ERROR="";fusionar(docs,true);render();};
+window.alSalir=()=>{USUARIO=null;ACTUAL=null;DB=null;if(NUBE_ESTADO!=="error")NUBE_ESTADO="fuera";render();};
+window.errorNube=e=>{NUBE_ESTADO="error";NUBE_ERROR=(e&&(e.code||e.message))||"desconocido";if(!USUARIO||!USUARIO.uid)render();else pintaNube();};
+window.sinConexion=()=>{USUARIO={local:true};render();};
+function pintaNube(){const el=document.getElementById("nubeTag");if(el)el.innerHTML=txtNube();}
+function txtNube(){
+  if(!window.MODO_NUBE)return "Vista de prueba: los datos se quedan en este dispositivo.";
+  if(USUARIO&&USUARIO.local)return "Sin conexión: usando los datos de este móvil. No se suben a la nube.";
+  const e={ok:"☁︎ Guardado en la nube",pendiente:"☁︎ Guardando…",error:"⚠︎ No se ha podido guardar en la nube: "+esc(textoErrorNube())}[NUBE_ESTADO]||"";
+  return `${e}<br>${esc(USUARIO&&USUARIO.email||"")} · <a href="#" onclick="event.preventDefault();window.NUBE&&window.NUBE.salir()">Cerrar sesión</a>`;
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState!=="visible"||!USUARIO||!USUARIO.uid||!window.NUBE)return;
+  window.NUBE.leer().then(docs=>{if(fusionar(docs,false)&&!$("#sheet").classList.contains("on")&&VISTA!=="medir")render();}).catch(()=>{});
+});
 function abrirAcuario(id){ACTUAL=id;DB=STORE.acuarios[id];VISTA="panel";FICHA_ABIERTA=null;render();}
 function irInicio(){ACTUAL=null;DB=null;render();}
 load();
@@ -875,7 +925,8 @@ function header(){
 function vInicio(){
   return `<div class="inicio"><div class="tit">Mis acuarios</div>`+STORE.orden.map(id=>{const a=STORE.acuarios[id].acuario;
     const obra=a.estado==="En construcción"||a.estado==="Ciclado";
-    return `<button class="acq" onclick="abrirAcuario('${id}')"><span><b>${esc(a.nombre)}</b><span class="tag ${obra?"tag-obra":"tag-on"}">${obra?esc(a.estado):"Activo"}</span></span><span class="fl">›</span></button>`}).join("")+`</div>`;
+    return `<button class="acq" onclick="abrirAcuario('${id}')"><span><b>${esc(a.nombre)}</b><span class="tag ${obra?"tag-obra":"tag-on"}">${obra?esc(a.estado):"Activo"}</span></span><span class="fl">›</span></button>`}).join("")+
+    `<p class="mut" id="nubeTag" style="text-align:center;margin-top:18px;font-size:13px">${txtNube()}</p></div>`;
 }
 function comun(ids,k){
   let min=-Infinity,max=Infinity,imin=-Infinity,imax=Infinity,qmin="",qmax="",qimin="",qimax="";
@@ -918,7 +969,17 @@ function vObra(){
    ${pv.arranque?`<div class="row"><div class="l">Arranque<small>${esc(pv.arranque)}</small></div></div>`:""}
   </div>${vCompat()}`;
 }
+function vLogin(){
+  let h=`<div class="inicio"><div class="tit">Mis acuarios</div>`;
+  if(NUBE_ESTADO==="conectando")h+=`<p class="mut" style="text-align:center">Conectando…</p>`;
+  else h+=`<button class="btn" onclick="window.NUBE?window.NUBE.entrar():location.reload()">Entrar con Google</button>`;
+  if(NUBE_ESTADO==="error"){h+=`<p class="c-warn" style="text-align:center;margin-top:12px">No se ha podido entrar: ${esc(textoErrorNube())}</p>`;
+    h+=`<button class="btn sec" onclick="window.NUBE&&window.NUBE.salir()">Probar con otra cuenta</button>`;
+    h+=`<button class="btn sec" onclick="sinConexion()">Seguir con los datos de este móvil</button>`;}
+  return h+`<p class="mut" style="text-align:center;margin-top:16px">Tus datos se guardan en tu cuenta de Google y los ves igual desde cualquier móvil.</p></div>`;
+}
 function render(){
+  if(window.MODO_NUBE&&!USUARIO){document.body.classList.add("home");$("#view").innerHTML=vLogin();window.scrollTo(0,0);return;}
   document.body.classList.toggle("home",!ACTUAL);
   if(!ACTUAL){$("#view").innerHTML=vInicio();window.scrollTo(0,0);return;}
   header();
@@ -1363,6 +1424,37 @@ if("serviceWorker" in navigator && location.protocol==="https:" && location.host
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 render();
+</script>
+<script type="module">
+/* Firebase: inicio de sesión con Google y datos en la nube (Firestore) */
+if(window.MODO_NUBE){
+  const B="https://www.gstatic.com/firebasejs/13.4.0/";
+  const CONFIG={apiKey:"AIzaSyB7LnttmRavl_gX3iEleNpflX6WxfKr2rU",authDomain:"acuarios-e1427.firebaseapp.com",projectId:"acuarios-e1427",
+    storageBucket:"acuarios-e1427.firebasestorage.app",messagingSenderId:"1013944314959",appId:"1:1013944314959:web:40762a08c0170233884e3a"};
+  try{
+    const [{initializeApp},A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+    const app=initializeApp(CONFIG);
+    const auth=A.getAuth(app);
+    const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:"select_account"});
+    const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+    let uid=null;
+    const leer=async()=>{const s=await F.getDocs(F.collection(db,"usuarios",uid,"acuarios"));const o={};s.forEach(d=>o[d.id]=d.data());return o;};
+    window.NUBE={
+      entrar:async()=>{try{await A.signInWithPopup(auth,prov);}
+        catch(e){if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/cancelled-popup-request"].includes(e.code)){await A.signInWithRedirect(auth,prov);}else window.errorNube(e);}},
+      salir:()=>A.signOut(auth),
+      guardar:(id,o)=>F.setDoc(F.doc(db,"usuarios",uid,"acuarios",id),{datos:JSON.stringify(o),ts:o._ts||Date.now(),nombre:(o.acuario&&o.acuario.nombre)||id}),
+      leer
+    };
+    A.getRedirectResult(auth).catch(e=>window.errorNube(e));
+    A.onAuthStateChanged(auth,async u=>{
+      if(!u){uid=null;window.alSalir();return;}
+      uid=u.uid;
+      try{window.alEntrar({uid:u.uid,email:u.email,nombre:u.displayName},await leer());}
+      catch(e){window.errorNube(e);}
+    });
+  }catch(e){window.errorNube({code:"carga"});}
+}
 </script>
 </body>
 </html>
