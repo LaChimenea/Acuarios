@@ -710,6 +710,12 @@ function migrar(d){
     C("Nitratos del kit anterior","Posible lectura alta","Marcados con ? y fuera de avisos y gráficas","La conversión ×4,43 (nitrógeno a nitrato) no está confirmada: pendiente de foto de la tarjeta NT Labs.","Mediciones del 01/12");
   }
   if(d.acuario.nombre==="Acuario XL"&&d.acuario.medidas==="230 × 65 × 60 cm"){}
+  if(d.acuario.nombre==="Acuario S"&&d.mig.asesor0112&&!d.mig.kit0112){
+    d.mig.kit0112=true;
+    d.diario.push({f:"2026-12-01",o:"Se deja de usar el kit anterior (NT Labs); a partir de ahora, solo el maletín JBL. Comparación de nitrato del 01/12 sobre la misma agua: NT Labs 20–40 en su tarjeta (89–177 mg/L si la tarjeta mide nitrógeno) frente a 15 mg/L con el JBL; el grifo dio 0 con el NT Labs.",a:"Se confía en el JBL, que encaja con el historial. No se repite la comparación. Los nitratos antiguos del NT Labs quedan con «?» y fuera de avisos y gráficas."});
+    d.pendientes=(d.pendientes||[]).filter(x=>!x.t.startsWith("Repetir la comparación de nitrato"));
+    d.cambios.push({f:"2026-12-01",que:"Kit de medición",de:"Maletín JBL o kit anterior (NT Labs)",a:"Solo maletín JBL",porque:"El NT Labs no se volverá a usar. Su historial se conserva marcado como «kit anterior». Decidido por Amael.",fuente:"Decidido por Amael"});
+  }
   if(d.acuario.nombre==="Acuario XL"&&!d.acuario.sump)d.acuario.sump=SEED_XL.acuario.sump;
   if(d.acuario.nombre==="Acuario XL"&&!d.acuario.litrosCorto){const x=SEED_XL.acuario;for(const k of ["medidas","medidasNota","litros","litrosCorto","litrosTxt"])d.acuario[k]=x[k];}
   return d;
@@ -1129,7 +1135,6 @@ function vMedir(){
   <div class="seg" id="segO"><button class="${MED.o==="Acuario"?"on":""}" data-o="Acuario">🐠 Acuario</button><button class="${MED.o==="Grifo"?"on":""}" data-o="Grifo">🚰 Grifo</button></div>
   <div class="two"><div class="field"><label>Fecha</label><input type="date" id="mF" value="${hoyISO()}"></div>
   <div class="field"><label>Hora</label><input type="time" id="mH" value="${ahoraHora()}"></div></div>
-  <div class="field"><label>Kit</label><div class="chips"><button class="chip on" data-kit="JBL">Maletín JBL</button><button class="chip" data-kit="Anterior">Kit anterior</button></div></div>
   <p class="mut" style="margin:14px 4px 0">Toca el valor que leas. ⏱ arranca la cuenta atrás de cada test; ⓘ explica cómo se mide.</p>
   <div id="bloques">${P.map(bloque).join("")}</div>
   <div class="field"><label>Notas</label><textarea id="mN" placeholder="Color dudoso, lo que veas…"></textarea></div>
