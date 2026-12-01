@@ -507,7 +507,7 @@ const MOVS = ["Alta (compra)","Nacimiento","Baja (muerte)","Baja (retirado)"];
 const ESTADOS = ["Comunitario","Vacío","Cuarentena","Hospital","En construcción","Ciclado"];
 const SEED_XL = {
   version:2,
-  acuario:{nombre:"Acuario XL",medidas:"230 × 65 × 60 cm",litros:760,litrosTxt:"760–850 L con sump",desde:null,estado:"En construcción",
+  acuario:{nombre:"Acuario XL",medidas:"230 × 55 × 60 cm",medidasNota:"Urna, sin contar los 10 cm del rebosadero",litros:600,litrosCorto:"600–630 L",litrosTxt:"Urna: 759 L brutos, unos 600–630 L de agua. El sump suma aparte.",desde:null,estado:"En construcción",
     biotopo:"Amazónico",previsto:{peces:"8 discos, 40 borrachitos (Hemigrammus bleheri) y 12 Corydoras sterbai",
     plantas:"Echinodorus 'Bleherae' y 'Parviflorus', Sagittaria subulata, Phyllanthus fluitans y filodendros en riparium",
     arranque:"Ciclado sin peces con amoniaco"}},
@@ -534,6 +534,8 @@ function migrar(d){
   if(!d.plantas) d.plantas=[...SEED.plantas];
   if(!d.cambios) d.cambios=[];
   if(d.acuario.nombre==="Acuario 60 L") d.acuario.nombre="Acuario S";
+  if(d.acuario.nombre==="Acuario XL"&&d.acuario.medidas==="230 × 65 × 60 cm"){}
+  if(d.acuario.nombre==="Acuario XL"&&!d.acuario.litrosCorto){const x=SEED_XL.acuario;for(const k of ["medidas","medidasNota","litros","litrosCorto","litrosTxt"])d.acuario[k]=x[k];}
   return d;
 }
 function nuevoStore(){return {version:3,orden:["S","XL"],acuarios:{S:migrar(structuredClone(SEED)),XL:migrar(structuredClone(SEED_XL))}};}
@@ -709,7 +711,7 @@ let VISTA="panel", FICHA_ABIERTA=null;
 function header(){
   const a=DB.acuario;
   $("#tName").textContent=a.nombre;
-  $("#tSub").textContent=`${a.medidas} · ${a.litrosTxt||a.litros+" L reales"}${a.desde?" · día "+dias(a.desde):""}`;
+  $("#tSub").textContent=`${a.medidas} · ${a.litrosCorto||a.litros+" L reales"}${a.desde?" · día "+dias(a.desde):""}`;
   const col={Comunitario:"var(--ok)",Vacío:"var(--off)",Cuarentena:"var(--warn)",Hospital:"var(--bad)","En construcción":"#f5b041",Ciclado:"var(--acc)"}[a.estado];
   $("#estadoBtn").innerHTML=`<span class="dot" style="background:${col}"></span>${a.estado}`;
 }
@@ -724,7 +726,7 @@ function vObra(){
   <h2>En construcción</h2>
   <div class="alert a-info"><div class="ic">🚧</div><div><b>Avisos en pausa</b><span>Empezarán a funcionar cuando arranque el ciclado y registres la primera medición.</span></div></div>
   <div class="card">
-   <div class="row"><div class="l">Medidas<small>${esc(a.medidas)}</small></div></div>
+   <div class="row"><div class="l">Medidas<small>${esc(a.medidas)}${a.medidasNota?" · "+esc(a.medidasNota):""}</small></div></div>
    <div class="row"><div class="l">Volumen<small>${esc(a.litrosTxt||a.litros+" L")}</small></div></div>
    ${a.biotopo?`<div class="row"><div class="l">Biotopo<small>${esc(a.biotopo)}</small></div></div>`:""}
    ${pv.peces?`<div class="row"><div class="l">Peces previstos<small>${esc(pv.peces)}</small></div></div>`:""}
