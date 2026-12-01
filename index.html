@@ -30,6 +30,16 @@ header{position:sticky;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-t
 .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--txt)}
 .iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:20px}
 main{padding:14px 14px 20px;max-width:640px;margin:0 auto}
+body.home header,body.home nav{display:none}
+body.home{padding-bottom:0}
+.inicio{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:40px 6px 80px}
+.inicio .tit{text-align:center;color:var(--mut);font-size:15px;letter-spacing:.5px;margin-bottom:26px}
+.acq{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:22px 20px;margin-bottom:14px;color:var(--txt)}
+.acq b{display:block;font-size:22px;font-weight:700}
+.acq .tag{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 11px}
+.tag-on{background:#3ecf8e;color:#08331f}.tag-obra{background:#f5b041;color:#4a2a05}
+.acq .fl{color:var(--mut);font-size:26px}
+#homeBtn{font-size:26px;line-height:1}
 h2{font-size:15px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);margin:22px 4px 10px;font-weight:700}
 h2:first-child{margin-top:4px}
 .card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:14px}
@@ -160,7 +170,8 @@ details.acc ol{margin:6px 0 0 18px;font-size:13.5px;line-height:1.4}details.acc 
 <body>
 <header>
   <div class="hrow">
-    <div class="htitle"><h1 id="tName">Acuario 60 L</h1><small id="tSub"></small></div>
+    <button class="iconbtn" id="homeBtn" aria-label="Mis acuarios">‹</button>
+    <div class="htitle"><h1 id="tName"></h1><small id="tSub"></small></div>
     <button class="pill" id="estadoBtn">●</button>
     <button class="iconbtn" id="cfgBtn" aria-label="Ajustes">⚙︎</button>
   </div>
@@ -427,7 +438,7 @@ const ACCIONES = {
 /* ================== DATOS INICIALES ================== */
 const SEED = {
   version:2,
-  acuario:{nombre:"Acuario 60 L",medidas:"59 × 30 × 35 cm",litros:48,desde:"2026-07-30",estado:"Comunitario"},
+  acuario:{nombre:"Acuario S",medidas:"59 × 30 × 35 cm",litros:48,desde:"2026-07-30",estado:"Comunitario"},
   vigilancia:{hasta:"2026-12-07",motivo:"Se retiró el filtro de serie el 30/11."},
   plantas:["vallisneria","cryptocoryne","anubias","bucephalandra","bacopa","poto"],
   mediciones:[
@@ -493,11 +504,22 @@ const SEED = {
 };
 const TAREAS = ["Cambio de agua","Limpieza filtro","Fertilizante","Acondicionador","Poda","Limpieza cristales","Sifonado","Medicación","Coral (añadir piezas)","Coral (retirar piezas)","Abono líquido","Abono cápsulas","Otro"];
 const MOVS = ["Alta (compra)","Nacimiento","Baja (muerte)","Baja (retirado)"];
-const ESTADOS = ["Comunitario","Vacío","Cuarentena","Hospital"];
+const ESTADOS = ["Comunitario","Vacío","Cuarentena","Hospital","En construcción","Ciclado"];
+const SEED_XL = {
+  version:2,
+  acuario:{nombre:"Acuario XL",medidas:"230 × 65 × 60 cm",litros:760,litrosTxt:"760–850 L con sump",desde:null,estado:"En construcción",
+    biotopo:"Amazónico",previsto:{peces:"8 discos, 40 borrachitos (Hemigrammus bleheri) y 12 Corydoras sterbai",
+    plantas:"Echinodorus 'Bleherae' y 'Parviflorus', Sagittaria subulata, Phyllanthus fluitans y filodendros en riparium",
+    arranque:"Ciclado sin peces con amoniaco"}},
+  vigilancia:null, plantas:[], mediciones:[], mantenimiento:[], habitantes:[],
+  diario:[{f:"2026-12-01",o:"Se da de alta el Acuario XL en la app, en construcción.",a:"Siguiente: fichas de sus peces y plantas."}],
+  cambios:[]
+};
+const SEEDS={S:SEED,XL:SEED_XL};
 
 /* ================== ALMACÉN ================== */
-const KEY="acuarios_prueba_v2";
-let DB;
+const KEY_OLD="acuarios_prueba_v2", KEY="acuarios_v3";
+let DB, STORE, ACTUAL=null;
 function migrar(d){
   for(const m of d.mediciones){
     if(!m.kit) m.kit="Anterior";
@@ -510,11 +532,26 @@ function migrar(d){
   }
   if(!("vigilancia" in d)) d.vigilancia=structuredClone(SEED.vigilancia);
   if(!d.plantas) d.plantas=[...SEED.plantas];
-  if(!d.cambios) d.cambios=structuredClone(SEED.cambios);
+  if(!d.cambios) d.cambios=[];
+  if(d.acuario.nombre==="Acuario 60 L") d.acuario.nombre="Acuario S";
   return d;
 }
-function load(){ try{const s=localStorage.getItem(KEY); DB=migrar(s?JSON.parse(s):structuredClone(SEED));}catch(e){DB=migrar(structuredClone(SEED));} }
-function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast("No se ha podido guardar en este móvil");} }
+function nuevoStore(){return {version:3,orden:["S","XL"],acuarios:{S:migrar(structuredClone(SEED)),XL:migrar(structuredClone(SEED_XL))}};}
+function load(){
+  try{
+    const s=localStorage.getItem(KEY);
+    if(s){STORE=JSON.parse(s);for(const id of STORE.orden)STORE.acuarios[id]=migrar(STORE.acuarios[id]);}
+    else{
+      STORE=nuevoStore();
+      const viejo=localStorage.getItem(KEY_OLD);
+      if(viejo){localStorage.setItem(KEY_OLD+"_copia_seguridad",viejo);STORE.acuarios.S=migrar(JSON.parse(viejo));}
+      localStorage.setItem(KEY,JSON.stringify(STORE));
+    }
+  }catch(e){STORE=nuevoStore();}
+}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(STORE));}catch(e){toast("No se ha podido guardar en este móvil");} }
+function abrirAcuario(id){ACTUAL=id;DB=STORE.acuarios[id];VISTA="panel";FICHA_ABIERTA=null;render();}
+function irInicio(){ACTUAL=null;DB=null;render();}
 load();
 
 /* ================== UTILIDADES ================== */
@@ -672,15 +709,36 @@ let VISTA="panel", FICHA_ABIERTA=null;
 function header(){
   const a=DB.acuario;
   $("#tName").textContent=a.nombre;
-  $("#tSub").textContent=`${a.medidas} · ${a.litros} L reales · día ${dias(a.desde)}`;
-  const col={Comunitario:"var(--ok)",Vacío:"var(--off)",Cuarentena:"var(--warn)",Hospital:"var(--bad)"}[a.estado];
+  $("#tSub").textContent=`${a.medidas} · ${a.litrosTxt||a.litros+" L reales"}${a.desde?" · día "+dias(a.desde):""}`;
+  const col={Comunitario:"var(--ok)",Vacío:"var(--off)",Cuarentena:"var(--warn)",Hospital:"var(--bad)","En construcción":"#f5b041",Ciclado:"var(--acc)"}[a.estado];
   $("#estadoBtn").innerHTML=`<span class="dot" style="background:${col}"></span>${a.estado}`;
 }
+function vInicio(){
+  return `<div class="inicio"><div class="tit">Mis acuarios</div>`+STORE.orden.map(id=>{const a=STORE.acuarios[id].acuario;
+    const obra=a.estado==="En construcción"||a.estado==="Ciclado";
+    return `<button class="acq" onclick="abrirAcuario('${id}')"><span><b>${esc(a.nombre)}</b><span class="tag ${obra?"tag-obra":"tag-on"}">${obra?esc(a.estado):"Activo"}</span></span><span class="fl">›</span></button>`}).join("")+`</div>`;
+}
+function vObra(){
+  const a=DB.acuario,pv=a.previsto||{};
+  return `<button class="btn sec" style="margin:4px 0 0" onclick="abrirResumen()">🤖 Resumen para Claude</button>
+  <h2>En construcción</h2>
+  <div class="alert a-info"><div class="ic">🚧</div><div><b>Avisos en pausa</b><span>Empezarán a funcionar cuando arranque el ciclado y registres la primera medición.</span></div></div>
+  <div class="card">
+   <div class="row"><div class="l">Medidas<small>${esc(a.medidas)}</small></div></div>
+   <div class="row"><div class="l">Volumen<small>${esc(a.litrosTxt||a.litros+" L")}</small></div></div>
+   ${a.biotopo?`<div class="row"><div class="l">Biotopo<small>${esc(a.biotopo)}</small></div></div>`:""}
+   ${pv.peces?`<div class="row"><div class="l">Peces previstos<small>${esc(pv.peces)}</small></div></div>`:""}
+   ${pv.plantas?`<div class="row"><div class="l">Plantas previstas<small>${esc(pv.plantas)}</small></div></div>`:""}
+   ${pv.arranque?`<div class="row"><div class="l">Arranque<small>${esc(pv.arranque)}</small></div></div>`:""}
+  </div>`;
+}
 function render(){
+  document.body.classList.toggle("home",!ACTUAL);
+  if(!ACTUAL){$("#view").innerHTML=vInicio();window.scrollTo(0,0);return;}
   header();
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===VISTA));
   const v=$("#view");
-  v.innerHTML=VISTA==="panel"?vPanel():VISTA==="medir"?vMedir():VISTA==="diario"?vDiario():vFichas();
+  v.innerHTML=VISTA==="panel"?(DB.acuario.estado==="En construcción"&&!DB.mediciones.length?vObra():vPanel()):VISTA==="medir"?vMedir():VISTA==="diario"?vDiario():vFichas();
   if(VISTA==="medir")bindMedir();
   window.scrollTo(0,0);
 }
@@ -970,8 +1028,9 @@ window.verFicha=id=>{FICHA_ABIERTA=id;render();};
 /* ================== RESUMEN PARA CLAUDE ================== */
 function textoResumen(){
   const a=DB.acuario,L=[];const ahora=new Date();
-  L.push(`RESUMEN DEL ACUARIO · ${a.nombre} (${a.medidas}, ${a.litros} L reales)`);
-  L.push(`Estado: ${a.estado} · día ${dias(a.desde)} desde el ${fFecha(a.desde)} · generado el ${fFecha(hoyISO())} a las ${ahoraHora()}`);
+  L.push(`RESUMEN DEL ACUARIO · ${a.nombre} (${a.medidas}, ${a.litrosTxt||a.litros+" L reales"})`);
+  if(a.previsto)L.push(`PREVISTO · Biotopo: ${a.biotopo||"—"} · Peces: ${a.previsto.peces} · Plantas: ${a.previsto.plantas} · Arranque: ${a.previsto.arranque}`);
+  L.push(`Estado: ${a.estado}${a.desde?` · día ${dias(a.desde)} desde el ${fFecha(a.desde)}`:""} · generado el ${fFecha(hoyISO())} a las ${ahoraHora()}`);
   L.push("");
   const pob=poblacion();
   L.push("HABITANTES: "+Object.entries(pob).filter(([,c])=>c>0).map(([n,c])=>`${n} ${c}${ESPECIE_DE[n]?" ("+FICHAS[ESPECIE_DE[n]].sci+")":""}`).join("; "));
@@ -1075,7 +1134,7 @@ window.abrirMovimiento=()=>{
     DB.habitantes.push(r);save();cerrar();toast("Guardado");render();};
 };
 $("#estadoBtn").onclick=()=>{
-  abrir(`<h3>Estado del acuario</h3><p class="mut">Cuando llegue el grande, el 60 L pasará a cuarentena u hospital.</p>
+  abrir(`<h3>Estado del acuario</h3><p class="mut">Cuando arranque el Acuario XL, el Acuario S pasará a cuarentena u hospital.</p>
   <div class="chips" style="margin-top:14px">${ESTADOS.map(e=>`<button class="chip ${e===DB.acuario.estado?"on":""}" data-e="${e}">${e}</button>`).join("")}</div>`);
   document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{DB.acuario.estado=b.dataset.e;save();cerrar();render();});
 };
@@ -1087,24 +1146,25 @@ $("#cfgBtn").onclick=()=>{
   <button class="btn sec" id="cVigS">Guardar vigilancia</button>
   <h2>Registro de cambios de reglas</h2>
   <div class="card">${cambios.map(c=>`<div class="row"><div class="l">${fFecha(c.f)} · ${esc(c.que)}<small>${esc(c.de)} → ${esc(c.a)}<br>${esc(c.porque)} · Fuente: ${esc(c.fuente)}</small></div></div>`).join("")}</div>
-  <h2>Datos de prueba</h2>
-  <p class="mut">Todo se guarda solo en este móvil. Haz una copia cada semana.</p>
+  <h2>Datos de este acuario</h2>
+  <p class="mut">Todo se guarda solo en este móvil. La copia y el restablecer afectan solo a este acuario. Haz una copia cada semana.</p>
   <button class="btn" id="cExp">⬇︎ Exportar copia</button>
   <label class="btn sec" style="text-align:center">⬆︎ Importar copia<input type="file" id="cImp" accept="application/json" hidden></label>
   <button class="btn sec" id="cRes">Volver a los datos iniciales</button>
   <p class="mut" style="margin-top:14px">Mediciones: ${DB.mediciones.length} · Diario: ${DB.diario.length} · Mantenimiento: ${DB.mantenimiento.length}</p>`);
   $("#cVigS").onclick=()=>{const h=$("#cVig").value;DB.vigilancia=h?{hasta:h,motivo:$("#cVigM").value.trim()}:null;save();cerrar();toast("Vigilancia guardada");render();};
-  $("#cExp").onclick=()=>{const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`acuario60_copia_${hoyISO()}.json`;document.body.appendChild(a);a.click();a.remove();toast("Copia descargada");};
-  $("#cImp").onchange=ev=>{const fl=ev.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.mediciones||!d.acuario)throw 0;DB=migrar(d);save();cerrar();toast("Copia cargada");render();}catch(e){toast("Ese archivo no es una copia válida");}};rd.readAsText(fl);};
+  $("#cExp").onclick=()=>{const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`acuario_${ACTUAL}_copia_${hoyISO()}.json`;document.body.appendChild(a);a.click();a.remove();toast("Copia descargada");};
+  $("#cImp").onchange=ev=>{const fl=ev.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.mediciones||!d.acuario)throw 0;DB=STORE.acuarios[ACTUAL]=migrar(d);save();cerrar();toast("Copia cargada");render();}catch(e){toast("Ese archivo no es una copia válida");}};rd.readAsText(fl);};
   let armado=false;
-  $("#cRes").onclick=()=>{if(!armado){armado=true;$("#cRes").textContent="Pulsa otra vez: se borra lo añadido";$("#cRes").style.background="var(--bad)";return;}DB=migrar(structuredClone(SEED));save();cerrar();toast("Datos iniciales cargados");render();};
+  $("#cRes").onclick=()=>{if(!armado){armado=true;$("#cRes").textContent="Pulsa otra vez: se borra lo añadido";$("#cRes").style.background="var(--bad)";return;}DB=STORE.acuarios[ACTUAL]=migrar(structuredClone(SEEDS[ACTUAL]));save();cerrar();toast("Datos iniciales cargados");render();};
 };
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{VISTA=b.dataset.v;FICHA_ABIERTA=null;render();});
-render();
+$("#homeBtn").onclick=irInicio;
 /* Instalable y sin conexión (solo en la web publicada, no en la vista de prueba) */
 if("serviceWorker" in navigator && location.protocol==="https:" && location.hostname.endsWith("github.io")){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
+render();
 </script>
 </body>
 </html>
