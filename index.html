@@ -716,6 +716,29 @@ function migrar(d){
     d.pendientes=(d.pendientes||[]).filter(x=>!x.t.startsWith("Repetir la comparación de nitrato"));
     d.cambios.push({f:"2026-12-01",que:"Kit de medición",de:"Maletín JBL o kit anterior (NT Labs)",a:"Solo maletín JBL",porque:"El NT Labs no se volverá a usar. Su historial se conserva marcado como «kit anterior». Decidido por Amael.",fuente:"Decidido por Amael"});
   }
+  if(d.acuario.nombre==="Acuario S"&&d.mig.kit0112&&!d.mig.asesor0212){
+    d.mig.asesor0212=true;
+    const a=d.acuario;
+    a.diaMant=6;a.abonoDesde="2026-12-05";a.abonoTxt="3 ml de Tropica Premium Nutrition";a.no3Extra=25;a.feAviso=0.1;
+    a.cambioTxt="Unos 14,5 L con AquaMaker (2,9 ml), sifonando el fondo. Mide antes del cambio.";
+    a.rutina="Ciclo semanal en sábado: 1) medición completa con el JBL antes del cambio, incluidos Fe y PO4 (nitrato con la cucharilla rasa y los tiempos exactos); 2) cambio de unos 14,5 L con AquaMaker (0,2 ml por litro: 2,9 ml), sifonando el fondo; 3) abono líquido Tropica Premium Nutrition, 3 ml, después del cambio. Se mide hacia las 18:00–19:00, porque el pH cambia a lo largo del día. Si el nitrato del sábado pasa de 25: cambio extra a mitad de semana.";
+    d.rangosAcuario=d.rangosAcuario||{};d.rangosAcuario.fe={min:0.05,max:0.4,imin:0.05,imax:0.1};
+    if(d.vigilancia)d.vigilancia.hasta="2026-12-06";
+    d.pendientes=(d.pendientes||[]).filter(x=>!x.t.startsWith("Decidir si se añade coral")&&!x.t.startsWith("Empezar el abono líquido"));
+    for(const x of d.pendientes)if(x.t.startsWith("Cápsulas Tropica")&&!x.hecho)x.f="2026-12-26";
+    d.pendientes.push({f:"2026-12-05",t:"Sábado: a) medición completa con el JBL antes del cambio (nitrato con la cucharilla rasa y los tiempos exactos); b) cambio de 14,5 L con AquaMaker (2,9 ml), sifonando el fondo; c) primera dosis de abono Tropica Premium Nutrition, 3 ml, después del cambio"});
+    d.pendientes.push({f:"2027-01-02",t:"Valorar subir el abono a 6 ml: solo si no han aumentado las algas y el Fe está entre 0,05 y 0,1"});
+    d.diario.push({f:"2026-12-02",o:"Nitrato 30 mg/L con el JBL (límite 25).",a:"El ciclo semanal pasa al sábado para adelantar el cambio. Coral: no se añaden más piedras (se mantienen 12). Abono desde el 05/12."});
+    const C=(que,de,aa,porque)=>d.cambios.push({f:"2026-12-02",que,de,a:aa,porque,fuente:"Conversación de asesoramiento"});
+    C("Día de mantenimiento","Lunes","Sábado (aviso de medición completa el viernes y de cambio de agua el sábado)","Nitrato en 30 (límite 25): hay que adelantar el cambio sin hacer dos seguidos.");
+    C("Coral","Pendiente de decidir el 06/12","No se añaden más piedras; se mantienen 12","El pH ya está en 7,4–7,5, el tope del rango; más coral lo subiría. El KH seguirá en torno a 2 y se acepta porque el acuario está estable. Sigue la regla: si el pH pasa de 7,5, retirar 2 piezas.");
+    C("Abono líquido","Empezar el 07/12","3 ml cada sábado tras el cambio, desde el 05/12. Subir a 6 ml solo si a las 3–4 semanas no han aumentado las algas y el Fe está entre 0,05 y 0,1","Las plantas no aprovechan el nitrato sin potasio, magnesio y hierro.");
+    C("Fe","Rango JBL 0,05–0,4","Rango 0,05–0,4 con objetivo 0,05–0,1; aviso si pasa de 0,1 dos mediciones seguidas","El exceso de hierro se relaciona con el alga cuerno de ciervo. Fe y PO4 se miden cada sábado antes del cambio.");
+    C("Nitrato","Límite 25","Si el sábado pasa de 25: cambio extra a mitad de semana","Adelantar la bajada sin esperar al ciclo siguiente.");
+    C("Cápsulas","28/12","Sábado 26/12","Para que coincidan con el día de mantenimiento.");
+    C("Vigilancia de NH4 y NO2","Hasta el 07/12","Hasta el domingo 06/12","Ajuste al nuevo ciclo.");
+    C("Nitratos del kit anterior","Fuera de avisos y gráficas por unidad sin confirmar","Fuera de avisos y gráficas porque no coinciden con el JBL","Confirmado que la tarjeta del NT Labs mide NO3-N: la conversión era correcta y aun así no coincidía con el JBL. Solo se usa el JBL.");
+  }
   if(d.acuario.nombre==="Acuario XL"&&!d.acuario.sump)d.acuario.sump=SEED_XL.acuario.sump;
   if(d.acuario.nombre==="Acuario XL"&&!d.acuario.litrosCorto){const x=SEED_XL.acuario;for(const k of ["medidas","medidasNota","litros","litrosCorto","litrosTxt"])d.acuario[k]=x[k];}
   return d;
@@ -922,21 +945,41 @@ function avisos(){
       if(!(hasta&&hoyISO()<hasta))A.push({c:"warn",ic:"👥",t:`${FICHAS[id].n}: ${x.c} de ${g}`,d:`La ficha recomienda un grupo de al menos ${g}.`,org:"ficha",
         btn:`<button class="btn sec mini" onclick="posponer('${key}')">Posponer 30 días</button>`});}}
   const ca=ultimaTarea("Cambio de agua");
-  if(!ca)A.push({c:"warn",ic:"🪣",t:"Sin cambios de agua registrados",d:""});
-  else{const n=dias(ca.f);if(n>7)A.push({c:"warn",ic:"🪣",t:"Toca cambio de agua",d:`El último fue ${hace(ca.f)} (${fFecha(ca.f)}).`});
-       else A.push({c:"info",ic:"🪣",t:`Cambio de agua: ${hace(ca.f)}`,d:`Próximo antes del ${fFecha(addDias(ca.f,7))}.`});}
+  const completaDesde=f=>DB.mediciones.some(m=>m.o==="Acuario"&&m.f>=f&&P.filter(p=>m[p.k]!=null).length>=COMPLETA_MIN);
+  const a0=DB.acuario,dm=a0.diaMant;
+  if(dm!=null){
+    const NOM=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+    const dow=new Date(hoyISO()+"T12:00").getDay(),hoy=hoyISO();
+    const prox=addDias(hoy,(dm-dow+7)%7);
+    const cambioHoy=DB.mantenimiento.some(x=>x.t==="Cambio de agua"&&x.f===hoy);
+    const esDia=dow===dm,esVispera=dow===(dm+6)%7;
+    if((esVispera||(esDia&&!cambioHoy))&&!completaDesde(addDias(hoy,esDia?-1:0)))
+      A.push({c:"warn",ic:"📋",t:"Toca medición completa",d:`Antes del cambio del ${NOM[dm]}, con Fe y PO4. Así ves el acuario en su peor momento de la semana.`});
+    if(esDia&&!cambioHoy)A.push({c:"warn",ic:"🪣",t:"Toca cambio de agua",d:a0.cambioTxt||"Cambio semanal."});
+    else if(!ca)A.push({c:"warn",ic:"🪣",t:"Sin cambios de agua registrados",d:""});
+    else if(dias(ca.f)>7&&!esDia)A.push({c:"warn",ic:"🪣",t:"Cambio de agua atrasado",d:`El último fue ${hace(ca.f)} (${fFecha(ca.f)}). Toca cada ${NOM[dm]}.`});
+    else if(!esDia)A.push({c:"info",ic:"🪣",t:`Cambio de agua: ${hace(ca.f)}`,d:`Próximo: ${NOM[dm]} ${fFecha(prox)}.`});
+    if(esDia&&cambioHoy&&a0.abonoDesde&&hoy>=a0.abonoDesde&&!DB.mantenimiento.some(x=>x.t==="Abono líquido"&&x.f===hoy))
+      A.push({c:"warn",ic:"🧪",t:`Toca abono líquido: ${a0.abonoTxt||""}`,d:"Después del cambio de agua."});
+  }else{
+    if(!ca)A.push({c:"warn",ic:"🪣",t:"Sin cambios de agua registrados",d:""});
+    else{const n=dias(ca.f);if(n>7)A.push({c:"warn",ic:"🪣",t:"Toca cambio de agua",d:`El último fue ${hace(ca.f)} (${fFecha(ca.f)}).`});
+         else A.push({c:"info",ic:"🪣",t:`Cambio de agua: ${hace(ca.f)}`,d:`Próximo antes del ${fFecha(addDias(ca.f,7))}.`});}
+    if(ca&&dias(ca.f)>=6&&!completaDesde(addDias(hoyISO(),-1)))A.push({c:"warn",ic:"📋",t:"Toca medición completa",d:"Antes del cambio de agua: así ves cómo está el acuario en su peor momento de la semana."});
+    const al=ultimaTarea("Abono líquido");
+    if(al&&dias(al.f)>7)A.push({c:"warn",ic:"🧪",t:"Toca abono líquido",d:`Último ${hace(al.f)}. Semanal, tras el cambio.`});
+  }
   if(vigilanciaActiva()){
     const hoyOk=DB.mediciones.some(m=>m.o==="Acuario"&&m.f===hoyISO()&&m.nh4!=null&&m.no2!=null);
     if(!hoyOk)A.push({c:"warn",ic:"🧪",t:"Control diario pendiente hoy",d:`Temperatura, pH, NH4 y NO2. ${DB.vigilancia.motivo} Hasta el ${fFecha(DB.vigilancia.hasta)}.`});
     else A.push({c:"info",ic:"🧪",t:"Control diario hecho hoy",d:`Vigilancia hasta el ${fFecha(DB.vigilancia.hasta)}.`});
   }
-  if(ca&&dias(ca.f)>=6){
-    const desde=addDias(hoyISO(),-1);
-    const hecha=DB.mediciones.some(m=>m.o==="Acuario"&&m.f>=desde&&P.filter(p=>m[p.k]!=null).length>=COMPLETA_MIN);
-    if(!hecha)A.push({c:"warn",ic:"📋",t:"Toca medición completa",d:"Antes del cambio de agua: así ves cómo está el acuario en su peor momento de la semana."});
-  }
-  const al=ultimaTarea("Abono líquido");
-  if(al&&dias(al.f)>7)A.push({c:"warn",ic:"🧪",t:"Toca abono líquido",d:`Último ${hace(al.f)}. Semanal, tras el cambio.`});
+  const mn=ultimo("no3");
+  if(a0.no3Extra&&mn&&mn.no3>a0.no3Extra&&!DB.mantenimiento.some(x=>x.t==="Cambio de agua"&&x.f>mn.f))
+    A.push({c:"warn",ic:"🪣",t:`Nitrato ${fmtVal(mn,"no3")}: cambio extra a mitad de semana`,d:`Pasa de ${a0.no3Extra} en la medición del ${fFecha(mn.f)}. Es un cambio aparte del semanal; el aviso se quita al registrarlo.`});
+  if(a0.feAviso){const fe=ordMed().filter(m=>m.o==="Acuario"&&m.fe!=null&&!m.fe_dudoso);
+    if(fe.length>=2&&fe[0].f!==fe[1].f&&fe[0].fe>a0.feAviso&&fe[1].fe>a0.feAviso)
+      A.push({c:"warn",ic:"🌿",t:`Fe por encima de ${num(a0.feAviso,2)} dos mediciones seguidas`,d:`${fmtVal(fe[1],"fe")} (${fFecha(fe[1].f)}) y ${fmtVal(fe[0],"fe")} (${fFecha(fe[0].f)}). Se relaciona con el alga cuerno de ciervo: no subas la dosis de abono.`,org:"tu regla"});}
   const cp=ultimaTarea("Abono cápsulas");
   if(cp&&dias(cp.f)>60)A.push({c:"warn",ic:"💊",t:"Renovar cápsulas",d:`Últimas ${hace(cp.f)}. Duran 1–2 meses.`});
   const ORD={bad:0,warn:1,prox:2,info:3};
@@ -1379,7 +1422,7 @@ function textoResumen(){
     const pts=ordMed().filter(m=>m.o==="Acuario"&&m[k]!=null).slice(0,6).reverse();
     if(pts.length)L.push(`- ${PK[k].n}: `+pts.map(m=>`${fmtVal(m,k)}${m.kit==="Anterior"?"*":""} (${fFecha(m.f)})`).join(" → "));
   }
-  L.push("  * = kit anterior (NT Labs). ? = nitrato del kit anterior con conversión sin confirmar: no cuenta para avisos ni gráficas.");
+  L.push("  * = kit anterior (NT Labs). ? = nitrato del kit anterior: no coincide con el JBL, no cuenta para avisos ni gráficas.");
   L.push("");
   const gr=["ph","kh","gh","no3"].map(k=>{const m=ultimo(k,"Grifo");return m?`${PK[k].n} ${fmtVal(m,k)} (${fFecha(m.f)})`:null}).filter(Boolean);
   if(gr.length){L.push("AGUA DEL GRIFO: "+gr.join("; "));L.push("");}
