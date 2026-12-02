@@ -698,6 +698,23 @@ function syncDB(id){
     for(const k of Object.keys(prev))if(!(k in now))escribir(`acuarios/${id}/${COLN[c]}/${k}`,"delete");
     S.cols[c]=now;}
 }
+const RES_ULT={};
+function escribirResumenes(){
+  if(!window.MODO_DB||!DB_LISTO||!DBX)return;
+  clearTimeout(escribirResumenes.t);
+  escribirResumenes.t=setTimeout(()=>{
+    const dbAnt=DB,actAnt=ACTUAL;
+    for(const id of STORE.orden){
+      const S=SYNC[id];if(!S||!S.cargadas||S.cargadas.size<COLS.length)continue;
+      DB=STORE.acuarios[id];ACTUAL=id;let t;
+      try{t=textoResumen();}catch(e){continue;}
+      const sinHora=t.replace(/ · generado el [^\n]*/,"");
+      if(RES_ULT[id]===sinHora)continue;RES_ULT[id]=sinHora;
+      escribir(`resumenes/${id}`,"set",{acuario:id,texto:t,actualizado:new Date().toISOString(),nota:"Lo escribe la app sola cada vez que cambian los datos. No editar."});
+    }
+    DB=dbAnt;ACTUAL=actAnt;
+  },3000);
+}
 function suscribirAcuario(id){
   for(const c of COLS){
     DBX.collection(`acuarios/${id}/${COLN[c]}`).onSnapshot(s=>{
@@ -705,7 +722,8 @@ function suscribirAcuario(id){
       const arr=s.docs.map(d=>Object.assign(clonar(d.data()||{}),{_id:d.id}));
       arr.sort((a,b)=>(a.f||"").localeCompare(b.f||"")||(a.h||"").localeCompare(b.h||"")||a._id.localeCompare(b._id));
       A[c]=arr;SYNC[id].cols[c]=Object.fromEntries(arr.map(x=>[x._id,estable(x)]));
-      if(ACTUAL===id)DB=A;refrescar();
+      (SYNC[id].cargadas=SYNC[id].cargadas||new Set()).add(c);
+      if(ACTUAL===id)DB=A;refrescar();escribirResumenes();
     },e=>{DB_ESTADO="error";DB_ERR=e&&e.code;refrescar();});
   }
 }
@@ -723,6 +741,7 @@ async function arrancarDB(){
       for(const k of Object.keys(A))if(!COLS.includes(k))delete A[k];
       Object.assign(A,data);if(!A.acuario)A.acuario={nombre:id};
       SYNC[id].doc=estable(topDe(A));}
+    escribirResumenes();
     STORE.orden=orden.sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
     DB_LISTO=true;if(DB_ESTADO!=="error")DB_ESTADO="ok";
     if(ACTUAL)DB=STORE.acuarios[ACTUAL]||null;if(ACTUAL&&!DB)ACTUAL=null;
@@ -822,7 +841,7 @@ const URL_APP_NUEVA="https://claude.ai/artifact/5qTi8CUHa2LZjzkM3Rd1qM";
 window.SOLO_LECTURA=!!window.MODO_NUBE;
 function save(){
   if(window.SOLO_LECTURA){toast("Esta app es solo de consulta: apunta en la app nueva de Claude",4000);return;}
-  if(window.MODO_DB){if(DB_LISTO)for(const id of STORE.orden)syncDB(id);return;}
+  if(window.MODO_DB){if(DB_LISTO){for(const id of STORE.orden)syncDB(id);escribirResumenes();}return;}
   if(ACTUAL&&DB)DB._ts=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(STORE));}catch(e){toast("No se ha podido guardar en este móvil");}
   if(ACTUAL&&USUARIO&&USUARIO.uid&&window.NUBE)subirNube(ACTUAL);
@@ -1504,6 +1523,9 @@ function textoResumen(){
   if(a.comida)L.push("COMIDA: "+a.comida);
   const pend=ordPend().filter(x=>!x.hecho);
   if(pend.length){L.push("PENDIENTES:");for(const x of pend)L.push(`- ${x.f?fFecha(x.f)+": ":""}${x.t}`);}
+  {const SUS=sustituidas();const dv=(DB.cambios||[]).filter(c=>c&&c.f&&!SUS.has(String(c._id))).sort((a,b)=>b.f.localeCompare(a.f)||String(b.h||"").localeCompare(String(a.h||"")));
+   if(dv.length){L.push("");L.push("DECISIONES VIGENTES (de la más reciente a la más antigua; las sustituidas no aparecen):");
+     for(const c of dv)L.push(`- ${fFecha(c.f)}${c.h?" "+c.h:""} · ${c.que}: ${c.a||""}${c.porque?" · Por qué: "+c.porque:""}${c.autor||c.fuente?" · ("+(c.autor||c.fuente)+")":""}`);}}
   L.push("");
   L.push("RANGOS QUE APLICA LA APP:");
   for(const p of P){const r=rangoDe(p.k);if(!r)continue;L.push(`- ${p.n}: ${r.vacio?"sin rango común":r.txt}${r.orig==="ficha"&&!r.vacio?` (límites: ${r.quienMin} / ${r.quienMax})`:""}`);}
