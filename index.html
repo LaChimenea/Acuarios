@@ -668,6 +668,67 @@ let DB, STORE, ACTUAL=null;
 window.MODO_NUBE=location.hostname.endsWith("github.io");
 let USUARIO=null, NUBE_ESTADO=window.MODO_NUBE?"conectando":"local", NUBE_ERROR="";
 const PEND={};
+/* Base de datos compartida de Claude: en la app publicada en Claude (no en GitHub) */
+window.MODO_DB=!window.MODO_NUBE&&!!(window.claude&&window.claude.use);
+let DBX=null,DB_ESTADO=window.MODO_DB?"conectando":"",DB_ERR="",DB_LISTO=false,DB_PEND=0,COLA=Promise.resolve();
+const COLS=["mediciones","mantenimiento","diario","habitantes","pendientes","cambios"];
+const COLN={mediciones:"mediciones",mantenimiento:"mantenimiento",diario:"diario",habitantes:"habitantes",pendientes:"pendientes",cambios:"decisiones"};
+const SYNC={};
+function estable(o){if(Array.isArray(o))return"["+o.map(estable).join(",")+"]";if(o&&typeof o==="object")return"{"+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+estable(o[k])).join(",")+"}";return JSON.stringify(o===undefined?null:o);}
+function clonar(o){return JSON.parse(JSON.stringify(o));}
+function nuevoId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function topDe(A){const t={};for(const k of Object.keys(A))if(!COLS.includes(k)&&k!=="_ts"&&k!=="__nuevo")t[k]=A[k];return t;}
+function refrescar(){clearTimeout(refrescar.t);refrescar.t=setTimeout(()=>{if($("#sheet").classList.contains("on")||(VISTA==="medir"&&ACTUAL))return;render();},150);}
+function escribir(path,op,data,reintento){
+  DB_PEND++;pintaNube();
+  COLA=COLA.then(()=>{const r=DBX.doc(path);return op==="set"?r.set(data):r.delete();})
+    .then(()=>{if(DB_ESTADO==="error"){DB_ESTADO="ok";DB_ERR="";}},e=>{
+      if(e&&e.code==="unavailable"&&!reintento){setTimeout(()=>escribir(path,op,data,true),1200+Math.random()*800);return;}
+      DB_ESTADO="error";DB_ERR=(e&&e.code)||"error";toast("No se ha podido guardar: "+textoErrorDB(),4000);})
+    .finally(()=>{DB_PEND--;pintaNube();});
+}
+function textoErrorDB(c){c=c||DB_ERR;return {quota_exceeded:"la base de datos está llena",resource_exhausted:"demasiadas operaciones seguidas; espera un momento",invalid_argument:"dato no válido o sin permiso",revoked:"se ha perdido el acceso",unavailable:"sin conexión"}[c]||c;}
+function syncDB(id){
+  const A=STORE.acuarios[id],S=SYNC[id];if(!A||!S)return;
+  const top=topDe(A),tj=estable(top);
+  if(tj!==S.doc){S.doc=tj;escribir(`acuarios/${id}`,"set",clonar(top));}
+  for(const c of COLS){const prev=S.cols[c]||{},now={};
+    for(const x of (A[c]||[])){if(!x._id)x._id=nuevoId();const j=estable(x);now[x._id]=j;
+      if(prev[x._id]!==j){const d=clonar(x);delete d._id;escribir(`acuarios/${id}/${COLN[c]}/${x._id}`,"set",d);}}
+    for(const k of Object.keys(prev))if(!(k in now))escribir(`acuarios/${id}/${COLN[c]}/${k}`,"delete");
+    S.cols[c]=now;}
+}
+function suscribirAcuario(id){
+  for(const c of COLS){
+    DBX.collection(`acuarios/${id}/${COLN[c]}`).onSnapshot(s=>{
+      const A=STORE.acuarios[id];if(!A)return;
+      const arr=s.docs.map(d=>Object.assign(clonar(d.data()||{}),{_id:d.id}));
+      arr.sort((a,b)=>(a.f||"").localeCompare(b.f||"")||(a.h||"").localeCompare(b.h||"")||a._id.localeCompare(b._id));
+      A[c]=arr;SYNC[id].cols[c]=Object.fromEntries(arr.map(x=>[x._id,estable(x)]));
+      if(ACTUAL===id)DB=A;refrescar();
+    },e=>{DB_ESTADO="error";DB_ERR=e&&e.code;refrescar();});
+  }
+}
+async function arrancarDB(){
+  let db=null;try{db=await window.claude.use("db");}catch(e){}
+  if(!db){DB_ESTADO="sin";render();return;}
+  DBX=db;
+  const t=setTimeout(()=>{if(!DB_LISTO){DB_ESTADO="lento";render();}},10000);
+  db.collection("acuarios").onSnapshot(s=>{
+    if(!s.metadata.fromCache)clearTimeout(t);
+    const orden=[];
+    for(const d of s.docs){const id=d.id,data=clonar(d.data()||{});orden.push([typeof data.orden==="number"?data.orden:99,id]);
+      let A=STORE.acuarios[id];
+      if(!A){A=STORE.acuarios[id]={};for(const c of COLS)A[c]=[];SYNC[id]={doc:"",cols:{}};suscribirAcuario(id);}
+      for(const k of Object.keys(A))if(!COLS.includes(k))delete A[k];
+      Object.assign(A,data);if(!A.acuario)A.acuario={nombre:id};
+      SYNC[id].doc=estable(topDe(A));}
+    STORE.orden=orden.sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    DB_LISTO=true;if(DB_ESTADO!=="error")DB_ESTADO="ok";
+    if(ACTUAL)DB=STORE.acuarios[ACTUAL]||null;if(ACTUAL&&!DB)ACTUAL=null;
+    refrescar();
+  },e=>{clearTimeout(t);DB_ESTADO="error";DB_ERR=e&&e.code;render();});
+}
 function migrar(d){
   for(const m of d.mediciones){
     if(!m.kit) m.kit="Anterior";
@@ -745,6 +806,7 @@ function migrar(d){
 }
 function nuevoStore(){return {version:3,orden:["S","XL"],acuarios:{S:migrar(structuredClone(SEED)),XL:migrar(structuredClone(SEED_XL))}};}
 function load(){
+  if(window.MODO_DB){STORE={version:4,orden:[],acuarios:{}};return;}
   try{
     const s=localStorage.getItem(KEY);
     if(s){STORE=JSON.parse(s);for(const id of STORE.orden)STORE.acuarios[id]=migrar(STORE.acuarios[id]);}
@@ -756,7 +818,11 @@ function load(){
     }
   }catch(e){STORE=nuevoStore();}
 }
+const URL_APP_NUEVA="https://claude.ai/artifact/5qTi8CUHa2LZjzkM3Rd1qM";
+window.SOLO_LECTURA=!!window.MODO_NUBE;
 function save(){
+  if(window.SOLO_LECTURA){toast("Esta app es solo de consulta: apunta en la app nueva de Claude",4000);return;}
+  if(window.MODO_DB){if(DB_LISTO)for(const id of STORE.orden)syncDB(id);return;}
   if(ACTUAL&&DB)DB._ts=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(STORE));}catch(e){toast("No se ha podido guardar en este móvil");}
   if(ACTUAL&&USUARIO&&USUARIO.uid&&window.NUBE)subirNube(ACTUAL);
@@ -795,6 +861,7 @@ window.errorNube=e=>{NUBE_ESTADO="error";NUBE_ERROR=(e&&(e.code||e.message))||"d
 window.sinConexion=()=>{USUARIO={local:true};render();};
 function pintaNube(){const el=document.getElementById("nubeTag");if(el)el.innerHTML=txtNube();}
 function txtNube(){
+  if(window.MODO_DB)return DB_ESTADO==="error"?"⚠︎ No se ha podido guardar: "+esc(textoErrorDB()):DB_PEND?"Guardando…":"Datos guardados en la base de datos compartida.";
   if(!window.MODO_NUBE)return "Vista de prueba: los datos se quedan en este dispositivo.";
   if(USUARIO&&USUARIO.local)return "Sin conexión: usando los datos de este móvil. No se suben a la nube.";
   const e={ok:"☁︎ Guardado en la nube",pendiente:"☁︎ Guardando…",error:"⚠︎ No se ha podido guardar en la nube: "+esc(textoErrorNube())}[NUBE_ESTADO]||"";
@@ -840,8 +907,11 @@ function especiesPresentes(){
   return out;
 }
 /* Rango que se aplica a cada parámetro, con su origen */
+function rangoValido(ra){return ra&&typeof ra.min==="number"&&typeof ra.max==="number"&&ra.min<=ra.max&&(ra.imin==null||(typeof ra.imin==="number"&&typeof ra.imax==="number"&&ra.imin<=ra.imax));}
 function rangoDe(k){
-  const ra=DB.rangosAcuario&&DB.rangosAcuario[k];
+  let ra=DB.rangosAcuario&&DB.rangosAcuario[k];
+  if(ra&&!rangoValido(ra))ra=null;
+  if(ra&&!(typeof ra.min==="number"&&typeof ra.max==="number"&&ra.min<=ra.max&&(ra.imin==null||(typeof ra.imin==="number"&&typeof ra.imax==="number"&&ra.imin<=ra.imax))))ra=null;
   if(ra){const p=PK[k],n=x=>num(x,p.dec);
     return {min:ra.min,max:ra.max,imin:ra.imin??ra.min,imax:ra.imax??ra.max,orig:"acuario",origMin:"rango del acuario",origMax:"rango del acuario",
       txt:`Tu rango: ${n(ra.min)}–${n(ra.max)}`+(ra.imin!=null?` · objetivo ${n(ra.imin)}–${n(ra.imax)}`:"")};}
@@ -982,6 +1052,8 @@ function avisos(){
       A.push({c:"warn",ic:"🌿",t:`Fe por encima de ${num(a0.feAviso,2)} dos mediciones seguidas`,d:`${fmtVal(fe[1],"fe")} (${fFecha(fe[1].f)}) y ${fmtVal(fe[0],"fe")} (${fFecha(fe[0].f)}). Se relaciona con el alga cuerno de ciervo: no subas la dosis de abono.`,org:"tu regla"});}
   const cp=ultimaTarea("Abono cápsulas");
   if(cp&&dias(cp.f)>60)A.push({c:"warn",ic:"💊",t:"Renovar cápsulas",d:`Últimas ${hace(cp.f)}. Duran 1–2 meses.`});
+  for(const [k,ra] of Object.entries(DB.rangosAcuario||{}))if(!rangoValido(ra))
+    A.push({c:"warn",ic:"⚠️",t:`Rango mal escrito en los datos: ${PK[k]?PK[k].n:k}`,d:"Se ignora y se usan los límites anteriores. Revisa lo que escribió el asesor (min, max, imin, imax deben ser números).",org:"datos"});
   const ORD={bad:0,warn:1,prox:2,info:3};
   return A.sort((a,b)=>ORD[a.c]-ORD[b.c]);
 }
@@ -1024,7 +1096,8 @@ function vInicio(){
   return `<div class="inicio"><div class="tit">Mis acuarios</div>`+STORE.orden.map(id=>{const a=STORE.acuarios[id].acuario;
     const obra=a.estado==="En construcción"||a.estado==="Ciclado";
     return `<button class="acq" onclick="abrirAcuario('${id}')"><span><b>${esc(a.nombre)}</b><span class="tag ${obra?"tag-obra":"tag-on"}">${obra?esc(a.estado):"Activo"}</span></span><span class="fl">›</span></button>`}).join("")+
-    `<p class="mut" id="nubeTag" style="text-align:center;margin-top:18px;font-size:13px">${txtNube()}</p></div>`;
+    `<p class="mut" id="nubeTag" style="text-align:center;margin-top:18px;font-size:13px">${txtNube()}</p>`+
+    (window.SOLO_LECTURA?`<div class="alert a-warn" style="margin-top:14px"><div class="ic">📦</div><div><b>Solo consulta</b><span>Tus datos están ahora en la app nueva, dentro de Claude. Aquí ya no se guarda nada. <a href="${URL_APP_NUEVA}" target="_blank" rel="noopener">Abrir la app nueva</a></span></div></div>`:"")+`</div>`;
 }
 function comun(ids,k){
   let min=-Infinity,max=Infinity,imin=-Infinity,imax=Infinity,qmin="",qmax="",qimin="",qimax="";
@@ -1052,6 +1125,13 @@ function vCompat(){
   }
   return h+`</div><p class="mut" style="margin:8px 4px 0">Amarillo: la planta no cubre todo el rango tolerable de los peces o queda fuera de su propio ideal en parte de él. Naranja: no aguanta el rango ideal de los peces.</p>`;
 }
+function vDecisiones(){
+  const L=[...(DB.cambios||[])].filter(c=>c&&c.f).sort((a,b)=>b.f.localeCompare(a.f)||String(b._id||"").localeCompare(String(a._id||""))).slice(0,5);
+  if(!L.length)return"";
+  return `<h2>Decisiones recientes</h2><div class="card">`+L.map(c=>{const quien=c.autor||c.fuente||"";
+    return `<div class="row"><div class="l">${fFecha(c.f)} · ${esc(c.que||"")}${quien?` <span class="mut" style="font-size:12px">(${esc(quien)})</span>`:""}<small>${c.a?esc(c.a):""}${c.porque?`<br>${esc(c.porque)}`:""}</small></div></div>`}).join("")+
+    `<div class="row" onclick="abrirCfg()" style="cursor:pointer"><div class="l"><small>Ver todas en ⚙︎</small></div><div class="r">›</div></div></div>`;
+}
 function vObra(){
   const a=DB.acuario,pv=a.previsto||{};
   return `<button class="btn sec" style="margin:4px 0 0" onclick="abrirResumen()">🤖 Resumen para Claude</button>
@@ -1076,7 +1156,17 @@ function vLogin(){
     h+=`<button class="btn sec" onclick="sinConexion()">Seguir con los datos de este móvil</button>`;}
   return h+`<p class="mut" style="text-align:center;margin-top:16px">Tus datos se guardan en tu cuenta de Google y los ves igual desde cualquier móvil.</p></div>`;
 }
+function vCargandoDB(){
+  let h=`<div class="inicio"><div class="tit">Mis acuarios</div>`;
+  if(DB_ESTADO==="conectando")h+=`<p class="mut" style="text-align:center">Conectando con la base de datos…</p>`;
+  else if(DB_ESTADO==="lento")h+=`<p class="c-warn" style="text-align:center">La base de datos no responde todavía. Comprueba la conexión; la app seguirá intentándolo.</p>`;
+  else if(DB_ESTADO==="sin")h+=`<p class="c-warn" style="text-align:center">La base de datos no está disponible aquí. Abre la app desde Claude con tu cuenta.</p>`;
+  else if(DB_ESTADO==="error")h+=`<p class="c-warn" style="text-align:center">No se puede leer la base de datos: ${esc(textoErrorDB())}.</p>`;
+  return h+`</div>`;
+}
 function render(){
+  if(window.MODO_DB&&!DB_LISTO){document.body.classList.add("home");$("#view").innerHTML=vCargandoDB();return;}
+  if(window.MODO_DB&&!STORE.orden.length){document.body.classList.add("home");ACTUAL=null;$("#view").innerHTML=`<div class="inicio"><div class="tit">Mis acuarios</div><p class="mut" style="text-align:center">Todavía no hay acuarios en la base de datos. Falta cargar tus datos.</p></div>`;return;}
   if(window.MODO_NUBE&&!USUARIO){document.body.classList.add("home");$("#view").innerHTML=vLogin();window.scrollTo(0,0);return;}
   document.body.classList.toggle("home",!ACTUAL);
   if(!ACTUAL){$("#view").innerHTML=vInicio();window.scrollTo(0,0);return;}
@@ -1155,6 +1245,7 @@ function vPanel(){
   h+=al.length?al.map(htmlAviso).join(""):`<div class="alert a-ok"><div class="ic">✅</div><div><b>Todo en orden</b><span>Ningún parámetro fuera de rango.</span></div></div>`;
   h+=info.map(htmlAviso).join("");
   h+=`<div class="alert a-info"><div class="ic">🪨</div><div><b>Coral en el filtro: ${piezasCoral()} piezas</b><span>Si el pH pasa de 7,5, retirar 2.</span></div></div>`;
+  h+=vDecisiones();
   h+=`<h2>Agua del acuario · última medición</h2><div class="grid">${P.map(tarjeta).join("")}${tarjetaCO2()}</div>`;
   h+=`<p class="mut" style="margin:10px 4px 0">${DB.rangosAcuario?"Temperatura, pH, KH y GH: tu rango para este acuario; las fichas siguen avisando por especie.":"Temperatura, pH y GH: rango común de tus peces y plantas (fichas)."} El resto: tus límites donde los hay y, si no, los de acuario comunitario de JBL. Rojo = actuar hoy; naranja = fuera de rango; amarillo = en el límite o fuera de tu objetivo; morado = tarea que se acerca. Puntos grises de las gráficas = kit anterior.</p>`;
   const pob=poblacion();
@@ -1512,8 +1603,8 @@ $("#estadoBtn").onclick=()=>{
   <div class="chips" style="margin-top:14px">${ESTADOS.map(e=>`<button class="chip ${e===DB.acuario.estado?"on":""}" data-e="${e}">${e}</button>`).join("")}</div>`);
   document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{DB.acuario.estado=b.dataset.e;save();cerrar();render();});
 };
-$("#cfgBtn").onclick=()=>{
-  const cambios=[...(DB.cambios||[])].sort((a,b)=>b.f.localeCompare(a.f));
+window.abrirCfg=()=>{
+  const cambios=[...(DB.cambios||[])].filter(c=>c&&c.f).sort((a,b)=>b.f.localeCompare(a.f));
   abrir(`<h3>Ajustes y datos</h3>
   <div class="field"><label>Control diario hasta (vacío = sin vigilancia)</label><input type="date" id="cVig" value="${DB.vigilancia?.hasta||""}"></div>
   <div class="field"><label>Motivo</label><input id="cVigM" value="${esc(DB.vigilancia?.motivo||"")}"></div>
@@ -1529,29 +1620,34 @@ $("#cfgBtn").onclick=()=>{
   <div class="field"><label>Nuevo pendiente</label><input id="cPt" placeholder="Qué hay que hacer"></div>
   <div class="field"><label>Fecha (opcional)</label><input type="date" id="cPf"></div>
   <button class="btn sec" id="cPS">＋ Añadir pendiente</button>
-  <h2>Registro de cambios de reglas</h2>
-  <div class="card">${cambios.map(c=>`<div class="row"><div class="l">${fFecha(c.f)} · ${esc(c.que)}<small>${esc(c.de)} → ${esc(c.a)}<br>${esc(c.porque)} · Fuente: ${esc(c.fuente)}</small></div></div>`).join("")}</div>
+  <h2>Decisiones y cambios de reglas</h2>
+  <div class="card">${cambios.map(c=>`<div class="row"><div class="l">${fFecha(c.f)} · ${esc(c.que)}<small>${c.de?esc(c.de)+" → ":""}${esc(c.a||"")}<br>${esc(c.porque||"")} · ${esc(c.autor||c.fuente||"")}</small></div></div>`).join("")}</div>
   <h2>Datos de este acuario</h2>
-  <p class="mut">Todo se guarda solo en este móvil. La copia y el restablecer afectan solo a este acuario. Haz una copia cada semana.</p>
+  <p class="mut">${window.MODO_DB?"Los datos están en la base de datos compartida: el asesor los lee y escribe en ella. La copia y el restablecer afectan solo a este acuario. Haz una copia cada semana.":"Todo se guarda solo en este móvil. La copia y el restablecer afectan solo a este acuario. Haz una copia cada semana."}</p>
   <button class="btn" id="cExp">⬇︎ Exportar copia</button>
   <label class="btn sec" style="text-align:center">⬆︎ Importar copia<input type="file" id="cImp" accept="application/json" hidden></label>
-  <button class="btn sec" id="cRes">Volver a los datos iniciales</button>
+  ${window.MODO_DB?"":`<button class="btn sec" id="cRes">Volver a los datos iniciales</button>`}
   <p class="mut" style="margin-top:14px">Mediciones: ${DB.mediciones.length} · Diario: ${DB.diario.length} · Mantenimiento: ${DB.mantenimiento.length}</p>`);
   $("#cEqS").onclick=()=>{DB.acuario.equipo=$("#cEq").value.trim();DB.acuario.rutina=$("#cRu").value.trim();DB.acuario.comida=$("#cCo").value.trim();save();cerrar();toast("Guardado");render();};
   $("#cPS").onclick=()=>{const t=$("#cPt").value.trim();if(!t){toast("Escribe qué hay que hacer");return;}(DB.pendientes=DB.pendientes||[]).push({f:$("#cPf").value||"",t});save();cerrar();toast("Pendiente añadido");render();};
   $("#cVigS").onclick=()=>{const h=$("#cVig").value;DB.vigilancia=h?{hasta:h,motivo:$("#cVigM").value.trim()}:null;save();cerrar();toast("Vigilancia guardada");render();};
-  $("#cExp").onclick=()=>{const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`acuario_${ACTUAL}_copia_${hoyISO()}.json`;document.body.appendChild(a);a.click();a.remove();toast("Copia descargada");};
+  $("#cExp").onclick=async()=>{
+    const nombre=`acuario_${ACTUAL}_copia_${hoyISO()}.json`,txt=JSON.stringify(DB,null,1);
+    if(window.MODO_DB){try{const dl=await window.claude.use("downloads");if(dl){await dl.save({filename:nombre,data:txt});toast("Copia descargada");return;}}catch(e){toast("No se ha descargado la copia");return;}}
+    const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`acuario_${ACTUAL}_copia_${hoyISO()}.json`;document.body.appendChild(a);a.click();a.remove();toast("Copia descargada");};
   $("#cImp").onchange=ev=>{const fl=ev.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.mediciones||!d.acuario)throw 0;DB=STORE.acuarios[ACTUAL]=migrar(d);save();cerrar();toast("Copia cargada");render();}catch(e){toast("Ese archivo no es una copia válida");}};rd.readAsText(fl);};
   let armado=false;
-  $("#cRes").onclick=()=>{if(!armado){armado=true;$("#cRes").textContent="Pulsa otra vez: se borra lo añadido";$("#cRes").style.background="var(--bad)";return;}DB=STORE.acuarios[ACTUAL]=migrar(structuredClone(SEEDS[ACTUAL]));save();cerrar();toast("Datos iniciales cargados");render();};
+  if($("#cRes"))$("#cRes").onclick=()=>{if(!armado){armado=true;$("#cRes").textContent="Pulsa otra vez: se borra lo añadido";$("#cRes").style.background="var(--bad)";return;}DB=STORE.acuarios[ACTUAL]=migrar(structuredClone(SEEDS[ACTUAL]));save();cerrar();toast("Datos iniciales cargados");render();};
 };
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{VISTA=b.dataset.v;FICHA_ABIERTA=null;render();});
+$("#cfgBtn").onclick=()=>abrirCfg();
 $("#homeBtn").onclick=irInicio;
 /* Instalable y sin conexión (solo en la web publicada, no en la vista de prueba) */
 if("serviceWorker" in navigator && location.protocol==="https:" && location.hostname.endsWith("github.io")){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 render();
+if(window.MODO_DB)arrancarDB();
 </script>
 <script type="module">
 /* Firebase: inicio de sesión con Google y datos en la nube (Firestore) */
