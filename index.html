@@ -907,13 +907,14 @@ function especiesPresentes(){
   return out;
 }
 /* Rango que se aplica a cada parámetro, con su origen */
-function rangoValido(ra){return ra&&typeof ra.min==="number"&&typeof ra.max==="number"&&ra.min<=ra.max&&(ra.imin==null||(typeof ra.imin==="number"&&typeof ra.imax==="number"&&ra.imin<=ra.imax));}
+function rangoValido(ra){return ra&&typeof ra.min==="number"&&typeof ra.max==="number"&&ra.min<=ra.max&&(ra.imin==null||(typeof ra.imin==="number"&&typeof ra.imax==="number"&&ra.imin<=ra.imax))
+  &&(ra.actuarMin==null||(typeof ra.actuarMin==="number"&&ra.actuarMin<=ra.min))&&(ra.actuarMax==null||(typeof ra.actuarMax==="number"&&ra.actuarMax>=ra.max));}
 function rangoDe(k){
   let ra=DB.rangosAcuario&&DB.rangosAcuario[k];
   if(ra&&!rangoValido(ra))ra=null;
   if(ra&&!(typeof ra.min==="number"&&typeof ra.max==="number"&&ra.min<=ra.max&&(ra.imin==null||(typeof ra.imin==="number"&&typeof ra.imax==="number"&&ra.imin<=ra.imax))))ra=null;
   if(ra){const p=PK[k],n=x=>num(x,p.dec);
-    return {min:ra.min,max:ra.max,imin:ra.imin??ra.min,imax:ra.imax??ra.max,orig:"acuario",origMin:"rango del acuario",origMax:"rango del acuario",
+    return {min:ra.min,max:ra.max,imin:ra.imin??ra.min,imax:ra.imax??ra.max,actuarMin:ra.actuarMin,actuarMax:ra.actuarMax,orig:"acuario",origMin:"rango del acuario",origMax:"rango del acuario",
       txt:`Tu rango: ${n(ra.min)}–${n(ra.max)}`+(ra.imin!=null?` · objetivo ${n(ra.imin)}–${n(ra.imax)}`:"")};}
   if(["temp","ph","gh","kh"].includes(k)){
     const pres=Object.keys(especiesPresentes()).filter(id=>!(DB.asumidos||[]).includes(id)&&FICHAS[id].rangos&&FICHAS[id].rangos[k]);
@@ -958,10 +959,13 @@ function estadoParam(k){
   if(!m)return {st:"off",txt:"Sin medir",r};
   const v=m[k];
   if(!r)return {st:"info",txt:"Solo informativo",v,m,r};
-  let st="ok",txt="Correcto",lado=null,detalle="";
+  let st="ok",txt="Correcto",lado=null,detalle="",aceptado=false;
   if(r.orig==="acuario"){
     const n=x=>num(x,PK[k].dec),q=quejas(k,v);
-    if(v<r.min||v>r.max){st="warn";lado=v<r.min?"bajo":"alto";txt=lado==="bajo"?"Bajo":"Alto";
+    if((v<r.min&&r.actuarMin!=null&&v>=r.actuarMin)||(v>r.max&&r.actuarMax!=null&&v<=r.actuarMax)){
+      lado=v<r.min?"bajo":"alto";st="lim";txt=lado==="bajo"?"Bajo (aceptado)":"Alto (aceptado)";aceptado=true;
+      detalle=`Tu rango: ${n(r.min)}–${n(r.max)} ${PK[k].u}. Se acepta; actuar solo si ${lado==="bajo"?"baja de "+n(r.actuarMin):"pasa de "+n(r.actuarMax)}.`;}
+    else if(v<r.min||v>r.max){st="warn";lado=v<r.min?"bajo":"alto";txt=lado==="bajo"?"Bajo":"Alto";
       detalle=`Tu rango: ${n(r.min)}–${n(r.max)} ${PK[k].u}`+(k==="ph"&&v>7.5?". Tu regla: si el pH pasa de 7,5, retirar 2 piezas de coral.":"");}
     else if(q.length){st="warn";lado=q[0].lado;txt=q.map(x=>(x.lado==="bajo"?"Bajo":"Alto")+" para "+FICHAS[x.id].n).join(" · ");
       detalle=q.map(x=>`${FICHAS[x.id].n} (${x.lado==="bajo"?"mín.":"máx."} ${n(x.lim)})`).join(", ");}
@@ -980,9 +984,9 @@ function estadoParam(k){
       detalle=(bajo?(r.origMin==="tu límite"?"Tu mínimo: ":"Mínimo JBL: ")+num(r.min,PK[k].dec):(r.origMax==="tu límite"?"Tu máximo: ":"Máximo JBL: ")+(r.ex?"<":"")+num(r.max,PK[k].dec))+" "+PK[k].u;}
     else if(!r.ex&&r.min!==r.max&&((r.max>0&&v===r.max)||(r.min>0&&v===r.min))){st="lim";txt="En el límite";}
   }
-  if(URGENTE[k]&&URGENTE[k](v)){st="bad";txt="Actuar hoy";}
-  if(dias(m.f)>14&&(st==="ok"||st==="lim")){st="off";txt="Medición antigua";}
-  return {st,txt,v,m,r,lado,detalle};
+  if(URGENTE[k]&&URGENTE[k](v)){st="bad";txt="Actuar hoy";aceptado=false;}
+  if(dias(m.f)>14&&(st==="ok"||st==="lim")){st="off";txt="Medición antigua";aceptado=false;}
+  return {st,txt,v,m,r,lado,detalle,aceptado};
 }
 function ultimaTarea(t){const l=DB.mantenimiento.filter(x=>x.t===t).sort((a,b)=>b.f.localeCompare(a.f));return l[0]||null;}
 function piezasCoral(){let n=0;for(const x of DB.mantenimiento){if(x.t==="Coral (añadir piezas)")n+=+x.u||0;if(x.t==="Coral (retirar piezas)")n-=+x.u||0;}return n;}
@@ -1001,6 +1005,7 @@ function avisos(){
         acc:textoAcciones(p.k,lado),org:e.r.orig==="ficha"?"ficha":(e.r.orig==="acuario"&&!e.detalle.startsWith("Tu rango"))?"ficha":(lado==="bajo"?e.r.origMin:e.r.origMax)||e.r.orig});
     }
   }
+  for(const p of P){const e=estadoParam(p.k);if(e.aceptado)A.push({c:"info",ic:"ℹ️",t:`${p.n} ${fmtVal(e.m,p.k)}${p.u?" "+p.u:""} — fuera de tu rango, aceptado`,d:e.detalle,org:"tu decisión"});}
   for(const k of ["temp","ph","gh"]){const r=rangoDe(k);if(r&&r.vacio)A.push({c:"warn",ic:"⛔",t:`${PK[k].n}: no hay rango común`,d:`${r.quienMin} pide como mínimo ${num(r.min)} y ${r.quienMax} como máximo ${num(r.max)}.`});}
   for(const id of (DB.asumidos||[])){const F=FICHAS[id];if(!F||!especiesPresentes()[id]||!F.rangos)continue;
     for(const k of ["temp","ph","gh"]){const r=F.rangos[k],m=ultimo(k);if(!r||!m)continue;const v=m[k];
@@ -1125,8 +1130,10 @@ function vCompat(){
   }
   return h+`</div><p class="mut" style="margin:8px 4px 0">Amarillo: la planta no cubre todo el rango tolerable de los peces o queda fuera de su propio ideal en parte de él. Naranja: no aguanta el rango ideal de los peces.</p>`;
 }
+function sustituidas(){const S=new Set();for(const c of (DB.cambios||[]))for(const x of [].concat(c.sustituye||[]))S.add(String(x));return S;}
 function vDecisiones(){
-  const L=[...(DB.cambios||[])].filter(c=>c&&c.f).sort((a,b)=>b.f.localeCompare(a.f)||String(b._id||"").localeCompare(String(a._id||""))).slice(0,5);
+  const SUS=sustituidas();
+  const L=[...(DB.cambios||[])].filter(c=>c&&c.f&&!SUS.has(String(c._id))).sort((a,b)=>b.f.localeCompare(a.f)||String(b.h||"").localeCompare(String(a.h||""))||String(b._id||"").localeCompare(String(a._id||""))).slice(0,5);
   if(!L.length)return"";
   return `<h2>Decisiones recientes</h2><div class="card">`+L.map(c=>{const quien=c.autor||c.fuente||"";
     return `<div class="row"><div class="l">${fFecha(c.f)} · ${esc(c.que||"")}${quien?` <span class="mut" style="font-size:12px">(${esc(quien)})</span>`:""}<small>${c.a?esc(c.a):""}${c.porque?`<br>${esc(c.porque)}`:""}</small></div></div>`}).join("")+
@@ -1604,7 +1611,8 @@ $("#estadoBtn").onclick=()=>{
   document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{DB.acuario.estado=b.dataset.e;save();cerrar();render();});
 };
 window.abrirCfg=()=>{
-  const cambios=[...(DB.cambios||[])].filter(c=>c&&c.f).sort((a,b)=>b.f.localeCompare(a.f));
+  const SUS=sustituidas();
+  const cambios=[...(DB.cambios||[])].filter(c=>c&&c.f).sort((a,b)=>b.f.localeCompare(a.f)||String(b.h||"").localeCompare(String(a.h||""))||String(b._id||"").localeCompare(String(a._id||"")));
   abrir(`<h3>Ajustes y datos</h3>
   <div class="field"><label>Control diario hasta (vacío = sin vigilancia)</label><input type="date" id="cVig" value="${DB.vigilancia?.hasta||""}"></div>
   <div class="field"><label>Motivo</label><input id="cVigM" value="${esc(DB.vigilancia?.motivo||"")}"></div>
@@ -1621,7 +1629,7 @@ window.abrirCfg=()=>{
   <div class="field"><label>Fecha (opcional)</label><input type="date" id="cPf"></div>
   <button class="btn sec" id="cPS">＋ Añadir pendiente</button>
   <h2>Decisiones y cambios de reglas</h2>
-  <div class="card">${cambios.map(c=>`<div class="row"><div class="l">${fFecha(c.f)} · ${esc(c.que)}<small>${c.de?esc(c.de)+" → ":""}${esc(c.a||"")}<br>${esc(c.porque||"")} · ${esc(c.autor||c.fuente||"")}</small></div></div>`).join("")}</div>
+  <div class="card">${cambios.map(c=>`<div class="row"${SUS.has(String(c._id))?' style="opacity:.45"':""}><div class="l">${fFecha(c.f)} · ${esc(c.que)}${SUS.has(String(c._id))?" (sustituida)":""}<small>${c.de?esc(c.de)+" → ":""}${esc(c.a||"")}<br>${esc(c.porque||"")} · ${esc(c.autor||c.fuente||"")}</small></div></div>`).join("")}</div>
   <h2>Datos de este acuario</h2>
   <p class="mut">${window.MODO_DB?"Los datos están en la base de datos compartida: el asesor los lee y escribe en ella. La copia y el restablecer afectan solo a este acuario. Haz una copia cada semana.":"Todo se guarda solo en este móvil. La copia y el restablecer afectan solo a este acuario. Haz una copia cada semana."}</p>
   <button class="btn" id="cExp">⬇︎ Exportar copia</button>
