@@ -1068,6 +1068,15 @@ function avisos(){
     if(!hoyOk)A.push({c:"warn",ic:"🧪",t:"Control diario pendiente hoy",d:`Temperatura, pH, NH4 y NO2. ${DB.vigilancia.motivo} Hasta el ${fFecha(DB.vigilancia.hasta)}.`});
     else A.push({c:"info",ic:"🧪",t:"Control diario hecho hoy",d:`Vigilancia hasta el ${fFecha(DB.vigilancia.hasta)}.`});
   }
+  const sc=sabadosCoral();
+  if(sc&&sc.n>=sc.R.sabados)A.push({c:"warn",ic:"🪨",t:`Coral: pH de ${num(sc.R.phMin,1)} o más ${sc.n} sábados seguidos`,d:`Tu norma: retirar ${sc.R.piezas} piedras de coral. Cuenta solo el pH medido el sábado con la luz encendida.`,org:"tu decisión"});
+  else if(sc&&sc.n>0)A.push({c:"info",ic:"🪨",t:`Coral: pH de ${num(sc.R.phMin,1)} o más ${sc.n} ${sc.n===1?"sábado":"sábados seguidos"}`,d:`A los ${sc.R.sabados} seguidos, retirar ${sc.R.piezas} piedras.`,org:"tu decisión"});
+  if(dm!=null&&new Date(hoyISO()+"T12:00").getDay()===dm){
+    const hoy=hoyISO(),hecho=t=>DB.mantenimiento.some(x=>x.t===t&&x.f===hoy);
+    const listo=hecho("Cambio de agua")&&(!a0.abonoDesde||hoy<a0.abonoDesde||hecho("Abono líquido"));
+    if(listo&&!(STORE.ultimaCopia===hoy||a0.ultimaCopia===hoy))
+      A.push({c:"warn",ic:"💾",t:"Toca copia de seguridad",d:"Un solo archivo con los dos acuarios. Guárdalo en tu Google Drive.",btn:`<button class="btn sec mini" onclick="exportarTodo()">⬇︎ Exportar copia</button>`});
+  }
   const mn=ultimo("no3");
   if(a0.no3Extra&&mn&&mn.no3>a0.no3Extra&&(a0.diaMant==null||new Date(mn.f+"T12:00").getDay()===a0.diaMant)&&!DB.mantenimiento.some(x=>x.t==="Cambio de agua"&&x.f>mn.f))
     A.push({c:"warn",ic:"🪣",t:`Nitrato ${fmtVal(mn,"no3")}: cambio extra a mitad de semana`,d:`Pasa de ${a0.no3Extra} en la medición del ${fFecha(mn.f)}. Es un cambio aparte del semanal; el aviso se quita al registrarlo.`});
@@ -1150,6 +1159,19 @@ function vCompat(){
   return h+`</div><p class="mut" style="margin:8px 4px 0">Amarillo: la planta no cubre todo el rango tolerable de los peces o queda fuera de su propio ideal en parte de él. Naranja: no aguanta el rango ideal de los peces.</p>`;
 }
 function sustituidas(){const S=new Set();for(const c of (DB.cambios||[]))for(const x of [].concat(c.sustituye||[]))S.add(String(x));return S;}
+function conLuz(m){const L=DB.acuario&&DB.acuario.horaLuz;if(!L||!m||!m.h)return null;return m.h>=L.desde&&m.h<=L.hasta;}
+function sabadosCoral(){
+  const R=DB.acuario&&DB.acuario.reglaCoral,dm=DB.acuario&&DB.acuario.diaMant;if(!R||dm==null)return null;
+  const porDia={};
+  for(const m of DB.mediciones){if(m.o!=="Acuario"||m.ph==null||m.kit==="Anterior")continue;
+    if(new Date(m.f+"T12:00").getDay()!==dm||conLuz(m)!==true)continue;
+    porDia[m.f]=Math.max(porDia[m.f]??-1,m.ph);}
+  const fechas=Object.keys(porDia).sort().reverse();let n=0,prev=null;
+  const dow=new Date(hoyISO()+"T12:00").getDay(),ultSab=addDias(hoyISO(),-((dow-dm+7)%7));
+  if(!fechas.length||fechas[0]<addDias(ultSab,-7))return {n:0,R,ultima:fechas[0]||null};
+  for(const f of fechas){if(prev&&dias(f)-dias(prev)!==7)break;if(porDia[f]>=R.phMin){n++;prev=f;}else break;}
+  return {n,R,ultima:fechas[0]||null};
+}
 function vDecisiones(){
   const SUS=sustituidas();
   const L=[...(DB.cambios||[])].filter(c=>c&&c.f&&!SUS.has(String(c._id))).sort((a,b)=>b.f.localeCompare(a.f)||String(b.h||"").localeCompare(String(a.h||""))||String(b._id||"").localeCompare(String(a._id||""))).slice(0,5);
@@ -1502,6 +1524,18 @@ function vFicha(id){
 window.verFicha=id=>{FICHA_ABIERTA=id;render();};
 function ordPend(){return [...(DB.pendientes||[])].sort((a,b)=>(!!a.hecho-!!b.hecho)||((a.f||"9999")).localeCompare(b.f||"9999"));}
 window.posponer=key=>{(DB.pospuestos=DB.pospuestos||{})[key]=addDias(hoyISO(),30);save();toast("Pospuesto hasta el "+fFecha(DB.pospuestos[key]),2500);render();};
+window.exportarTodo=async()=>{
+  const datos={app:"Mis Acuarios",fecha:hoyISO(),acuarios:{}};
+  for(const id of STORE.orden){const A=clonar(STORE.acuarios[id]);datos.acuarios[id]=A;}
+  const nombre=`acuarios_copia_${hoyISO()}.json`,txt=JSON.stringify(datos,null,1);
+  try{
+    const dl=window.MODO_DB?await window.claude.use("downloads"):null;
+    if(dl)await dl.save({filename:nombre,data:txt});
+    else{const b=new Blob([txt],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();}
+  }catch(e){toast("No se ha descargado la copia");return;}
+  for(const id of STORE.orden)STORE.acuarios[id].acuario.ultimaCopia=hoyISO();
+  save();toast("Copia descargada");render();
+};
 window.borrarPendiente=i=>{if(!confirm("¿Borrar este pendiente?"))return;DB.pendientes.splice(i,1);save();cerrar();toast("Borrado");render();};
 window.pendienteHecho=i=>{const x=DB.pendientes[i];if(!x)return;x.hecho=hoyISO();DB.diario.push({f:hoyISO(),o:"Hecho: "+x.t});save();toast("Marcado como hecho");render();};
 
@@ -1517,7 +1551,7 @@ function textoResumen(){
   L.push("HABITANTES: "+Object.entries(pob).filter(([,c])=>c>0).map(([n,c])=>`${n} ${c}${ESPECIE_DE[n]?" ("+FICHAS[ESPECIE_DE[n]].sci+")":""}`).join("; "));
   L.push("PLANTAS: "+(DB.plantas||[]).map(id=>FICHAS[id]?FICHAS[id].n+" ("+FICHAS[id].sci+")":id).join("; "));
   if((DB.plantasBaja||[]).length)L.push("PLANTAS DADAS DE BAJA: "+DB.plantasBaja.map(x=>`${FICHAS[x.id]?FICHAS[x.id].n:x.id} (${fFecha(x.f)}${x.n?": "+x.n:""})`).join("; "));
-  if((DB.asumidos||[]).length)L.push("FUERA DE RANGO ASUMIDO (no cuentan para el rango del acuario): "+DB.asumidos.map(id=>FICHAS[id]?FICHAS[id].n:id).join(", "));
+  if((DB.asumidos||[]).some(id=>especiesPresentes()[id]))L.push("FUERA DE RANGO ASUMIDO (no cuentan para el rango del acuario): "+DB.asumidos.filter(id=>especiesPresentes()[id]).map(id=>FICHAS[id]?FICHAS[id].n:id).join(", "));
   if(a.equipo)L.push("EQUIPO: "+a.equipo);
   if(a.rutina)L.push("RUTINA: "+a.rutina);
   if(a.comida)L.push("COMIDA: "+a.comida);
@@ -1532,7 +1566,7 @@ function textoResumen(){
   L.push("");
   L.push("ÚLTIMA MEDICIÓN DE CADA PARÁMETRO (acuario):");
   for(const p of P){const e=estadoParam(p.k);if(!e.m){L.push(`- ${p.n}: sin medir`);continue;}
-    L.push(`- ${p.n}: ${fmtVal(e.m,p.k)}${p.u?" "+p.u:""} · ${fFecha(e.m.f)} ${e.m.h} · ${e.m.kit==="JBL"?"JBL":"kit anterior"}${e.m[p.k+"_dudoso"]?" · posible lectura alta":""} · ${e.txt}`);}
+    L.push(`- ${p.n}: ${fmtVal(e.m,p.k)}${p.u?" "+p.u:""} · ${fFecha(e.m.f)} ${e.m.h}${p.k==="ph"&&conLuz(e.m)===false?" (luz apagada: no cuenta para la norma del coral)":""} · ${e.m.kit==="JBL"?"JBL":"kit anterior"}${e.m[p.k+"_dudoso"]?" · posible lectura alta":""} · ${e.txt}`);}
   const kh=ultimo("kh"),ph=ultimo("ph"),nh=ultimo("nh4"),t=ultimo("temp");
   if(kh&&ph)L.push(`- CO2 calculado (pH y KH): ${num(co2Calc(kh.kh,ph.ph),1)} mg/L`);
   if(nh&&ph)L.push(`- NH3 libre calculado: ${nh.nh4_lt!=null?"<"+num(nh3Calc(nh.nh4_lt,ph.ph,t?t.temp:25),3):num(nh3Calc(nh.nh4,ph.ph,t?t.temp:25),3)} mg/L`);
