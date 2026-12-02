@@ -1490,7 +1490,12 @@ function vFichas(){
   const prev=DB.previstos||{};
   let h=`<h2>${Object.keys(prev).length?"Peces previstos":"Peces"}</h2>`;
   if(!peces.length)h+=`<p class="mut" style="margin:0 4px">Sin peces con ficha.</p>`;
-  for(const id of peces)h+=card(id,(pres[id]?pres[id].c:(prev[id]?`<small style="font-size:12px">${esc(prev[id])}</small>`:0))+((DB.asumidos||[]).includes(id)?`<small style="display:block;font-size:11px;color:var(--mut)">asumido</small>`:""));
+  const conHist=new Set((DB.habitantes||[]).map(x=>ESPECIE_DE[x.e]).filter(Boolean));
+  const fuera=[];
+  for(const id of [...new Set([...peces,...conHist])].filter(ok)){
+    if(!pres[id]&&conHist.has(id)){fuera.push(id);continue;}
+    h+=card(id,(pres[id]?pres[id].c:(prev[id]?`<small style="font-size:12px">${esc(prev[id])}</small>`:0))+((DB.asumidos||[]).includes(id)&&pres[id]?`<small style="display:block;font-size:11px;color:var(--mut)">asumido</small>`:""));}
+  if(fuera.length){h+=`<h2>Peces que ya no están</h2>`;for(const id of fuera)h+=card(id,`<small style="font-size:12px">0</small>`);}
   if(plantas.length||!posibles.length){h+=`<h2>Plantas</h2>`;if(!plantas.length)h+=`<p class="mut" style="margin:0 4px">Sin plantas con alta.</p>`;for(const id of plantas)h+=card(id,"›");}
   if(posibles.length){h+=`<h2>Plantas posibles (sin alta)</h2>`;for(const id of posibles)h+=card(id,"›");}
   const bajas=(DB.plantasBaja||[]).filter(x=>FICHAS[x.id]);
