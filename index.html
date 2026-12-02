@@ -975,7 +975,7 @@ function avisos(){
     else A.push({c:"info",ic:"🧪",t:"Control diario hecho hoy",d:`Vigilancia hasta el ${fFecha(DB.vigilancia.hasta)}.`});
   }
   const mn=ultimo("no3");
-  if(a0.no3Extra&&mn&&mn.no3>a0.no3Extra&&!DB.mantenimiento.some(x=>x.t==="Cambio de agua"&&x.f>mn.f))
+  if(a0.no3Extra&&mn&&mn.no3>a0.no3Extra&&(a0.diaMant==null||new Date(mn.f+"T12:00").getDay()===a0.diaMant)&&!DB.mantenimiento.some(x=>x.t==="Cambio de agua"&&x.f>mn.f))
     A.push({c:"warn",ic:"🪣",t:`Nitrato ${fmtVal(mn,"no3")}: cambio extra a mitad de semana`,d:`Pasa de ${a0.no3Extra} en la medición del ${fFecha(mn.f)}. Es un cambio aparte del semanal; el aviso se quita al registrarlo.`});
   if(a0.feAviso){const fe=ordMed().filter(m=>m.o==="Acuario"&&m.fe!=null&&!m.fe_dudoso);
     if(fe.length>=2&&fe[0].f!==fe[1].f&&fe[0].fe>a0.feAviso&&fe[1].fe>a0.feAviso)
