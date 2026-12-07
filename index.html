@@ -1445,9 +1445,47 @@ function bindMedir(){
     if(r.ph!=null&&MED.kit!=="Anterior")r.phTest=MED.phTest;
     const nt=$("#mN").value.trim();if(nt)r.n=nt;
     if(!n){toast("No has marcado ningún valor");return;}
-    DB.mediciones.push(r);save();toast("Medición guardada");VISTA="panel";render();
+    const lista=P.filter(p=>r[p.k]!=null).map(p=>`<div class="row"><div class="l">${p.n}</div><div class="r"><b>${fmtVal(r,p.k)}</b> ${p.u||""}</div></div>`).join("");
+    abrir(`<h3>¿Guardar esta medición?</h3><p class="mut">${r.o==="Grifo"?"🚰 Agua del grifo":"🐠 Acuario"} · ${fFecha(r.f)} ${r.h}</p>
+      <div class="card" style="margin-top:10px">${lista}</div>
+      <p class="mut" style="margin:10px 4px">Comprueba que cada valor está en su parámetro.</p>
+      <button class="btn" id="cfOk">Guardar</button><button class="btn sec" onclick="cerrar()">Corregir</button>`);
+    $("#cfOk").onclick=()=>{cerrar();DB.mediciones.push(r);save();toast("Medición guardada");VISTA="panel";render();};
   };
 }
+function txtValor(m,k){if(m[k]==null)return"";if(m[k+"_lt"]!=null)return"<"+String(m[k+"_lt"]).replace(".",",");return (m[k+"_gt"]?">":"")+String(m[k]).replace(".",",");}
+window.editarMed=i=>{
+  const m=DB.mediciones[i];if(!m)return;
+  abrir(`<h3>Corregir medición</h3><p class="mut">${m.kit==="JBL"?"Maletín JBL":"Kit anterior"}. Deja vacío lo que no se midió. Para "menor que", escribe por ejemplo <0,05.</p>
+    <div class="two"><div class="field"><label>Fecha</label><input type="date" id="eF" value="${m.f}"></div><div class="field"><label>Hora</label><input type="time" id="eH" value="${m.h||""}"></div></div>
+    <div class="field"><label>Origen</label><select id="eO"><option ${m.o==="Acuario"?"selected":""}>Acuario</option><option ${m.o==="Grifo"?"selected":""}>Grifo</option></select></div>
+    ${P.map(p=>`<div class="field"><label>${p.n} <span class="mut">${p.u||""}</span></label><input id="eV_${p.k}" inputmode="decimal" value="${esc(txtValor(m,p.k))}" placeholder="—"></div>`).join("")}
+    <div class="field"><label>Notas</label><textarea id="eN">${esc(m.n||"")}</textarea></div>
+    <p class="c-warn" id="eErr" style="display:none"></p>
+    <button class="btn" id="eOk">Guardar cambios</button><button class="btn sec" id="eDel">🗑 Borrar medición</button>`);
+  $("#eOk").onclick=()=>{
+    const nuevo=clonar(m);delete nuevo._id;let malos=[],cambios=0;
+    for(const p of P){const t=$("#eV_"+p.k).value.trim().replace(",",".");const antes=txtValor(m,p.k).replace(",",".");
+      if(t===antes)continue;cambios++;
+      for(const suf of ["","_lt","_gt","_dil","_dudoso","_nt"])delete nuevo[p.k+suf];
+      if(p.k==="kh"||p.k==="gh")for(const suf of ["v","g"])delete nuevo[p.k+suf];
+      if(!t)continue;
+      const lt=t.startsWith("<"),gt=t.startsWith(">"),v=parseFloat(t.replace(/^[<>]/,""));
+      if(isNaN(v)){malos.push(p.n);continue;}
+      if(lt){nuevo[p.k]=0;nuevo[p.k+"_lt"]=v;}else{nuevo[p.k]=v;if(gt)nuevo[p.k+"_gt"]=true;}
+    }
+    if(malos.length){$("#eErr").textContent="Valor no válido en: "+malos.join(", ");$("#eErr").style.display="";return;}
+    const f=$("#eF").value,h=$("#eH").value,o=$("#eO").value,n=$("#eN").value.trim();
+    if(f!==m.f||h!==(m.h||"")||o!==m.o||n!==(m.n||""))cambios++;
+    if(!cambios){cerrar();return;}
+    nuevo.f=f||m.f;nuevo.h=h||m.h;nuevo.o=o;if(n)nuevo.n=n;else delete nuevo.n;nuevo.corregido=hoyISO();
+    if(!P.some(p=>nuevo[p.k]!=null)){$("#eErr").textContent="No queda ningún valor: si quieres quitarla, usa Borrar medición.";$("#eErr").style.display="";return;}
+    if(m._id)nuevo._id=m._id;
+    DB.mediciones[i]=nuevo;save();cerrar();toast("Medición corregida");render();
+  };
+  $("#eDel").onclick=()=>{const b=$("#eDel");if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Pulsa otra vez para borrarla definitivamente";b.style.background="var(--bad)";b.style.color="#fff";return;}
+    DB.mediciones.splice(i,1);save();cerrar();toast("Medición borrada");render();};
+};
 window.abrirGuia=k=>{
   const ant=VISTA==="medir"&&MED.kit==="Anterior";
   const items=ant?[...(GUIA_NT[k]||[["Kit anterior",f("Este test no está en tu kit NT Labs.","nt_folleto","S")]])]:[...(GUIA[k]||[]),...GUIA.general];
@@ -1456,9 +1494,10 @@ window.abrirGuia=k=>{
 };
 
 /* ---- Diario ---- */
+let MED_TODAS=false,MED_FILTRO="";
 function filaMed(m){
   const vals=P.filter(p=>m[p.k]!=null).map(p=>p.n+" "+fmtVal(m,p.k)+(m[p.k+"_dudoso"]?" (?)":""));
-  return `<div class="row"><div class="l">${fFecha(m.f)} ${m.h} <span class="mut">· ${m.o} · ${m.kit==="JBL"?"JBL":"kit anterior"}</span><small>${vals.join(" · ")}${m.n?"<br>"+esc(m.n):""}</small></div></div>`;
+  return `<div class="row" style="cursor:pointer" onclick="editarMed(${DB.mediciones.indexOf(m)})"><div class="l">${fFecha(m.f)} ${m.h} <span class="mut">· ${m.o} · ${m.kit==="JBL"?"JBL":"kit anterior"}</span><small>${vals.join(" · ")}${m.n?"<br>"+esc(m.n):""}${m.corregido?`<br><i>Corregida el ${fFecha(m.corregido)}</i>`:""}</small></div><div class="r">✎</div></div>`;
 }
 function vDiario(){
   const ev=[
@@ -1477,7 +1516,10 @@ function vDiario(){
     const fh=e.f!==last?`<div class="d">${fFecha(e.f)} · ${hace(e.f)}</div>`:"";last=e.f;
     h+=`<div class="ev ${e.tipo==="m"?"m":e.tipo==="h"?"med":""}">${fh}<div class="card"><div class="t">${t}</div>${d?`<div class="x">${d}</div>`:""}</div></div>`;
   }
-  h+=`</div><h2>Mediciones</h2><div class="card">`+ordMed().slice(0,15).map(filaMed).join("")+`</div>`;
+  const todas=ordMed().filter(m=>!MED_FILTRO||m.o===MED_FILTRO);
+  h+=`</div><h2>Mediciones</h2><div class="chips" style="margin:0 0 8px">`+[["","Todas"],["Acuario","🐠 Acuario"],["Grifo","🚰 Grifo"]].map(([v,t])=>`<button class="chip ${MED_FILTRO===v?"on":""}" onclick="MED_FILTRO='${v}';render()">${t}</button>`).join("")+`</div>`+
+    `<p class="mut" style="margin:0 4px 8px">Toca una medición para corregirla o borrarla.</p><div class="card">`+(MED_TODAS?todas:todas.slice(0,15)).map(filaMed).join("")+`</div>`+
+    (todas.length>15?`<button class="btn sec" onclick="MED_TODAS=!MED_TODAS;render()">${MED_TODAS?"Ver solo las últimas 15":`Ver todas (${todas.length})`}</button>`:"");
   return h;
 }
 /* ---- Fichas ---- */
@@ -1541,7 +1583,7 @@ window.exportarTodo=async()=>{
   for(const id of STORE.orden)STORE.acuarios[id].acuario.ultimaCopia=hoyISO();
   save();toast("Copia descargada");render();
 };
-window.borrarPendiente=i=>{if(!confirm("¿Borrar este pendiente?"))return;DB.pendientes.splice(i,1);save();cerrar();toast("Borrado");render();};
+window.borrarPendiente=(i,btn)=>{if(btn&&!btn.dataset.ok){btn.dataset.ok="1";btn.textContent="¿Borrar?";btn.style.background="var(--bad)";btn.style.color="#fff";return;}DB.pendientes.splice(i,1);save();cerrar();toast("Borrado");render();};
 window.pendienteHecho=i=>{const x=DB.pendientes[i];if(!x)return;x.hecho=hoyISO();DB.diario.push({f:hoyISO(),o:"Hecho: "+x.t});save();toast("Marcado como hecho");render();};
 
 /* ================== RESUMEN PARA CLAUDE ================== */
@@ -1685,7 +1727,7 @@ window.abrirCfg=()=>{
   <button class="btn sec" id="cEqS">Guardar equipo, rutina y comida</button>
   <h2>Pendientes</h2>
   <p class="mut">Con fecha: aviso morado 2 días antes y aviso naranja el día que toca.</p>
-  <div class="card">${ordPend().map(x=>[x,DB.pendientes.indexOf(x)]).map(([x,i])=>`<div class="row"><div class="l">${x.f?fFecha(x.f):"Sin fecha"}${x.hecho?" · hecho el "+fFecha(x.hecho):""}<small>${esc(x.t)}</small></div><div class="r">${x.hecho?"✓":`<button class="btn sec mini" onclick="pendienteHecho(${i});cerrar()">✓</button>`}<button class="btn sec mini" onclick="borrarPendiente(${i})">✕</button></div></div>`).join("")||`<p class="mut">Ninguno.</p>`}</div>
+  <div class="card">${ordPend().map(x=>[x,DB.pendientes.indexOf(x)]).map(([x,i])=>`<div class="row"><div class="l">${x.f?fFecha(x.f):"Sin fecha"}${x.hecho?" · hecho el "+fFecha(x.hecho):""}<small>${esc(x.t)}</small></div><div class="r">${x.hecho?"✓":`<button class="btn sec mini" onclick="pendienteHecho(${i});cerrar()">✓</button>`}<button class="btn sec mini" onclick="borrarPendiente(${i},this)">✕</button></div></div>`).join("")||`<p class="mut">Ninguno.</p>`}</div>
   <div class="field"><label>Nuevo pendiente</label><input id="cPt" placeholder="Qué hay que hacer"></div>
   <div class="field"><label>Fecha (opcional)</label><input type="date" id="cPf"></div>
   <button class="btn sec" id="cPS">＋ Añadir pendiente</button>
